@@ -5,8 +5,6 @@ export type DifficultyId = "relaxed" | "classic" | "marathon";
 
 export interface DifficultyConfig {
   id: DifficultyId;
-  label: string;
-  description: string;
   pairs: number;
   columns: number;
 }
@@ -14,22 +12,16 @@ export interface DifficultyConfig {
 export const DIFFICULTIES: Record<DifficultyId, DifficultyConfig> = {
   relaxed: {
     id: "relaxed",
-    label: "Relaxed",
-    description: "3 pairs · 6 cards",
     pairs: 3,
     columns: 3,
   },
   classic: {
     id: "classic",
-    label: "Classic",
-    description: "6 pairs · 12 cards",
     pairs: 6,
     columns: 4,
   },
   marathon: {
     id: "marathon",
-    label: "Marathon",
-    description: "8 pairs · 16 cards",
     pairs: 8,
     columns: 4,
   },
