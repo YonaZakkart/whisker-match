@@ -25,8 +25,8 @@ describe("i18n", () => {
     );
   });
 
-  it("falls back to English when the language catalog is missing", () => {
-    expect(translate("es", "menu.play")).toBe("Play");
+  it("falls back to English when a language catalog is missing", () => {
+    expect(translate("fr" as never, "menu.play")).toBe("Play");
   });
 
   it("returns the key when it does not exist", () => {
