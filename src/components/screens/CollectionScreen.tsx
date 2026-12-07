@@ -15,26 +15,26 @@ export const CollectionScreen: Component = () => {
 
   const exchangeHint = () => {
     if (isComplete()) {
-      return "Collection complete — nothing left to exchange.";
+      return gameStore.t("collection.complete");
     }
 
     if (pawprints() < EXCHANGE_COST) {
       const missing = EXCHANGE_COST - pawprints();
-      return `Need ${missing} more Lost Pawprint${missing === 1 ? "" : "s"} to exchange.`;
+      return gameStore.t("collection.needMore", { count: missing });
     }
 
-    return "Exchange 3 Lost Pawprints for a random cat.";
+    return gameStore.t("collection.exchangeHint");
   };
 
   const exchangeResult = () => {
     const event = gameStore.lastExchange();
     if (!event) return "";
 
-    const name = getCatCard(event.pairId)?.name ?? "Mystery cat";
+    const name = getCatCard(event.pairId)?.name ?? gameStore.t("common.mysteryCat");
 
     return event.kind === "new-card"
-      ? `New cat added: ${name}!`
-      : `Duplicate (${name}) → +1 Lost Pawprint.`;
+      ? gameStore.t("collection.resultNew", { name })
+      : gameStore.t("collection.resultDuplicate", { name });
   };
 
   return (
@@ -45,39 +45,36 @@ export const CollectionScreen: Component = () => {
           type="button"
           onClick={() => gameStore.goToMenu()}
         >
-          ← Menu
+          {gameStore.t("common.backToMenu")}
         </button>
         <h1 class="collection__title" id="collection-title">
-          Collection
+          {gameStore.t("collection.title")}
         </h1>
         <button
           class="pixel-button pixel-button--ghost"
           type="button"
           onClick={() => gameStore.goToMenu()}
         >
-          Done
+          {gameStore.t("common.done")}
         </button>
       </header>
 
-      <p class="collection__intro">
-        Complete a board to earn a random cat. New cats join your collection; duplicates become Lost
-        Pawprints.
-      </p>
+      <p class="collection__intro">{gameStore.t("collection.intro")}</p>
 
       <div class="collection__summary">
         <div class="collection__summary-item">
-          <span class="collection__summary-label">Cats collected</span>
+          <span class="collection__summary-label">{gameStore.t("collection.catsCollected")}</span>
           <strong>
             {ownedCount()} / {TOTAL_CARDS}
           </strong>
         </div>
         <div class="collection__summary-item">
-          <span class="collection__summary-label">Lost Pawprints</span>
+          <span class="collection__summary-label">{gameStore.t("collection.lostPawprints")}</span>
           <strong>{pawprints()}</strong>
         </div>
       </div>
 
-      <ul class="collection__grid" aria-label="Cat collection">
+      <ul class="collection__grid" aria-label={gameStore.t("collection.gridLabel")}>
         <For each={CAT_CARDS}>
           {(card) => {
             const owned = () => ownedIds().has(card.pairId);
@@ -87,7 +84,10 @@ export const CollectionScreen: Component = () => {
                 class="collection-card"
                 classList={{ "collection-card--owned": owned() }}
                 tabindex={!owned() ? 0 : -1}
-                aria-label={owned() ? `${card.name}, collected` : `${card.name}, not collected`}
+                aria-label={gameStore.t(
+                  owned() ? "collection.ownedAria" : "collection.notOwnedAria",
+                  { name: card.name },
+                )}
               >
                 <div class="collection-card__art">
                   <img src={card.image} alt="" draggable={false} />
@@ -98,7 +98,9 @@ export const CollectionScreen: Component = () => {
                   </Show>
                 </div>
                 <p class="collection-card__name">{card.name}</p>
-                <p class="collection-card__status">{owned() ? "Collected" : "Not collected"}</p>
+                <p class="collection-card__status">
+                  {gameStore.t(owned() ? "collection.collected" : "collection.notCollected")}
+                </p>
               </li>
             );
           }}
@@ -107,7 +109,7 @@ export const CollectionScreen: Component = () => {
 
       <section class="collection__exchange" aria-labelledby="exchange-title">
         <div class="collection__exchange-copy">
-          <h2 id="exchange-title">Lost Pawprint exchange</h2>
+          <h2 id="exchange-title">{gameStore.t("collection.exchangeTitle")}</h2>
           <p class="collection__hint" id="exchange-hint">
             {exchangeHint()}
           </p>
@@ -120,7 +122,7 @@ export const CollectionScreen: Component = () => {
           aria-describedby="exchange-hint"
           onClick={() => gameStore.exchangePawprints()}
         >
-          Exchange 3 pawprints
+          {gameStore.t("collection.exchangeButton")}
         </button>
 
         <p class="collection__result" aria-live="polite" aria-atomic="true">

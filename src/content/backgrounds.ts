@@ -2,7 +2,6 @@ export type TimePeriod = "morning" | "afternoon" | "evening" | "midnight";
 
 export interface TimePeriodOption {
   id: TimePeriod;
-  label: string;
   hours: string;
 }
 
@@ -13,10 +12,10 @@ export function isTimePeriod(value: unknown): value is TimePeriod {
 }
 
 export const TIME_PERIOD_OPTIONS: readonly TimePeriodOption[] = [
-  { id: "morning", label: "Morning", hours: "6:00–11:59" },
-  { id: "afternoon", label: "Afternoon", hours: "12:00–17:59" },
-  { id: "evening", label: "Evening", hours: "18:00–23:59" },
-  { id: "midnight", label: "Midnight", hours: "0:00–5:59" },
+  { id: "morning", hours: "6:00–11:59" },
+  { id: "afternoon", hours: "12:00–17:59" },
+  { id: "evening", hours: "18:00–23:59" },
+  { id: "midnight", hours: "0:00–5:59" },
 ];
 
 export interface BackgroundPack {

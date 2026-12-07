@@ -24,6 +24,7 @@ import {
   isDifficultyId,
   reduce,
 } from "@/game";
+import { DEFAULT_LANGUAGE, type TranslateKey, type TranslationParams, translate } from "@/i18n";
 import { recordCompletedGame } from "@/persistence/stats";
 import { loadData, saveData } from "@/persistence/storage";
 import { type PersistedData, type PersistedGame, STORAGE_VERSION } from "@/persistence/types";
@@ -78,6 +79,10 @@ let resolveTimer: number | null = null;
 
 function currentDifficultyConfig() {
   return DIFFICULTIES[difficulty()];
+}
+
+function t(key: TranslateKey, params?: TranslationParams): string {
+  return translate(DEFAULT_LANGUAGE, key, params);
 }
 
 function hasSavedGame() {
@@ -356,6 +361,7 @@ export const gameStore = {
   screen,
   difficulty,
   difficultyConfig: currentDifficultyConfig,
+  t,
   game,
   stats,
   collection,
