@@ -14,9 +14,7 @@ export const OptionsScreen: Component = () => {
   const selectedPack = () => gameStore.backgroundPackId();
   const isAutoTime = () => gameStore.timePeriodOverride() === null;
 
-  const currentPeriodLabel = () =>
-    TIME_PERIOD_OPTIONS.find((option) => option.id === gameStore.currentTimePeriod())?.label ??
-    "Current time";
+  const currentPeriodLabel = () => gameStore.t(`time.${gameStore.currentTimePeriod()}`);
 
   return (
     <section class="panel panel--options" aria-labelledby="options-title">
@@ -26,27 +24,27 @@ export const OptionsScreen: Component = () => {
           type="button"
           onClick={() => gameStore.goToMenu()}
         >
-          ← Menu
+          {gameStore.t("common.backToMenu")}
         </button>
         <h1 class="options__title" id="options-title">
-          Options
+          {gameStore.t("options.title")}
         </h1>
         <button
           class="pixel-button pixel-button--ghost"
           type="button"
           onClick={() => gameStore.goToMenu()}
         >
-          Done
+          {gameStore.t("common.done")}
         </button>
       </header>
 
-      <p class="options__intro">Make the table yours. These choices are saved on this device.</p>
+      <p class="options__intro">{gameStore.t("options.intro")}</p>
 
       <section class="options__section" aria-labelledby="card-back-title">
         <header class="options__section-header">
           <div>
-            <p class="options__eyebrow">Personalization</p>
-            <h2 id="card-back-title">Card back</h2>
+            <p class="options__eyebrow">{gameStore.t("options.personalization")}</p>
+            <h2 id="card-back-title">{gameStore.t("options.cardBack")}</h2>
           </div>
           <span class="options__current">{getCardBack(selectedBack()).name}</span>
         </header>
@@ -78,8 +76,8 @@ export const OptionsScreen: Component = () => {
       <section class="options__section" aria-labelledby="background-title">
         <header class="options__section-header">
           <div>
-            <p class="options__eyebrow">Scenery</p>
-            <h2 id="background-title">Background pack</h2>
+            <p class="options__eyebrow">{gameStore.t("options.scenery")}</p>
+            <h2 id="background-title">{gameStore.t("options.backgroundPack")}</h2>
           </div>
           <span class="options__current">{getBackgroundPack(selectedPack()).name}</span>
         </header>
@@ -109,14 +107,11 @@ export const OptionsScreen: Component = () => {
         </div>
 
         <Show when={BACKGROUND_PACKS.length === 1}>
-          <p class="options__hint">More background packs are planned for a future update.</p>
+          <p class="options__hint">{gameStore.t("options.morePacks")}</p>
         </Show>
 
-        <h3 class="options__subtitle">Time of day</h3>
-        <p class="options__help">
-          Auto follows your clock. Manual choices are a preview and return to the current time when
-          you reopen the game.
-        </p>
+        <h3 class="options__subtitle">{gameStore.t("options.timeOfDay")}</h3>
+        <p class="options__help">{gameStore.t("options.autoHelp")}</p>
 
         <div class="time-grid">
           <button
@@ -126,8 +121,10 @@ export const OptionsScreen: Component = () => {
             aria-pressed={isAutoTime()}
             onClick={() => gameStore.selectTimePeriod(null)}
           >
-            <span class="time-card__label">Auto</span>
-            <span class="time-card__meta">Now: {currentPeriodLabel()}</span>
+            <span class="time-card__label">{gameStore.t("options.auto")}</span>
+            <span class="time-card__meta">
+              {gameStore.t("options.now", { period: currentPeriodLabel() })}
+            </span>
           </button>
 
           <For each={TIME_PERIOD_OPTIONS}>
@@ -142,7 +139,7 @@ export const OptionsScreen: Component = () => {
                   aria-pressed={isActive()}
                   onClick={() => gameStore.selectTimePeriod(option.id)}
                 >
-                  <span class="time-card__label">{option.label}</span>
+                  <span class="time-card__label">{gameStore.t(`time.${option.id}`)}</span>
                   <span class="time-card__meta">{option.hours}</span>
                 </button>
               );
