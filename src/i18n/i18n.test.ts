@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { en } from "./en";
-import { DEFAULT_LANGUAGE, translate } from "./index";
+import { DEFAULT_LANGUAGE, isLanguage, translate } from "./index";
 
 describe("i18n", () => {
+  it("validates supported languages", () => {
+    expect(isLanguage("en")).toBe(true);
+    expect(isLanguage("es")).toBe(true);
+    expect(isLanguage("fr")).toBe(false);
+    expect(isLanguage(undefined)).toBe(false);
+  });
   it("returns a non-empty string for every English key", () => {
     for (const key of Object.keys(en) as (keyof typeof en)[]) {
       expect(translate("en", key).length).toBeGreaterThan(0);

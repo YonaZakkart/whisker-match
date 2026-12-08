@@ -26,6 +26,7 @@ describe("local persistence", () => {
       difficulty: "classic",
       cardBackId: "classic",
       backgroundPackId: "whisker-den",
+      language: "en",
     });
     expect(data.activeGame).toBeNull();
     expect(data.collection).toEqual({ ownedPairIds: [], pawprints: 0 });
@@ -77,6 +78,52 @@ describe("local persistence", () => {
     expect(loadData()).toEqual(createDefaultData());
   });
 
+  it("uses the provided default language when there is no save", () => {
+    expect(loadData(null, "es").settings.language).toBe("es");
+    expect(loadData(null, "es").version).toBe(STORAGE_VERSION);
+  });
+
+  it("keeps a valid language from a version 4 save", () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(createDefaultData("classic", "es")));
+
+    expect(loadData().settings.language).toBe("es");
+  });
+
+  it("falls back to English for an invalid version 4 language", () => {
+    const base = createDefaultData();
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ ...base, settings: { ...base.settings, language: "fr" } }),
+    );
+
+    expect(loadData().settings.language).toBe("en");
+  });
+
+  it("migrates a version 3 save with the canonical language", () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 3,
+        settings: {
+          difficulty: "classic",
+          cardBackId: "midnight",
+          backgroundPackId: "whisker-den",
+          language: "es",
+        },
+        stats: {},
+        collection: { ownedPairIds: ["1"], pawprints: 2 },
+        activeGame: null,
+      }),
+    );
+
+    const data = loadData();
+
+    expect(data.version).toBe(STORAGE_VERSION);
+    expect(data.settings.language).toBe("en");
+    expect(data.settings.cardBackId).toBe("midnight");
+    expect(data.collection).toEqual({ ownedPairIds: ["1"], pawprints: 2 });
+  });
+
   it("migrates version 1 saves without losing records", () => {
     localStorage.setItem(
       STORAGE_KEY,
@@ -98,6 +145,7 @@ describe("local persistence", () => {
       difficulty: "relaxed",
       cardBackId: "classic",
       backgroundPackId: "whisker-den",
+      language: "en",
     });
     expect(data.stats.relaxed.gamesPlayed).toBe(2);
     expect(data.stats.classic.bestMoves).toBe(12);
@@ -266,6 +314,7 @@ describe("local persistence", () => {
       difficulty: "classic",
       cardBackId: "classic",
       backgroundPackId: "whisker-den",
+      language: "en",
     });
   });
 
