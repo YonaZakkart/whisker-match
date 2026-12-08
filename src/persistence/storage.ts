@@ -14,6 +14,7 @@ import {
   type GameState,
   isDifficultyId,
 } from "@/game";
+import { DEFAULT_LANGUAGE, type Language, isLanguage } from "@/i18n";
 import { createEmptyStats } from "./stats";
 import {
   type DifficultyStats,
@@ -28,7 +29,10 @@ export const STORAGE_KEY = "whisker-match:save";
 const MAX_OWNED_PAIR_IDS = 128;
 const MAX_PAWPRINTS = 999_999;
 
-export function createDefaultData(difficulty: DifficultyId = "classic"): PersistedData {
+export function createDefaultData(
+  difficulty: DifficultyId = "classic",
+  language: Language = DEFAULT_LANGUAGE,
+): PersistedData {
   const stats = Object.fromEntries(
     DIFFICULTY_IDS.map((id) => [id, createEmptyStats()]),
   ) as StatsByDifficulty;
@@ -39,6 +43,7 @@ export function createDefaultData(difficulty: DifficultyId = "classic"): Persist
       difficulty,
       cardBackId: DEFAULT_CARD_BACK_ID,
       backgroundPackId: DEFAULT_BACKGROUND_PACK_ID,
+      language,
     },
     stats,
     collection: createEmptyCollection(),
@@ -46,15 +51,18 @@ export function createDefaultData(difficulty: DifficultyId = "classic"): Persist
   };
 }
 
-export function loadData(storage: Storage | null = getStorage()): PersistedData {
-  const fallback = createDefaultData();
+export function loadData(
+  storage: Storage | null = getStorage(),
+  defaultLanguage: Language = DEFAULT_LANGUAGE,
+): PersistedData {
+  const fallback = createDefaultData("classic", defaultLanguage);
   if (!storage) return fallback;
 
   try {
     const raw = storage.getItem(STORAGE_KEY);
     if (!raw) return fallback;
 
-    return parsePersistedData(JSON.parse(raw)) ?? fallback;
+    return parsePersistedData(JSON.parse(raw), defaultLanguage) ?? fallback;
   } catch {
     // Corrupt JSON, blocked storage, or a shape we cannot understand.
     return fallback;
@@ -93,18 +101,21 @@ function getStorage(): Storage | null {
   }
 }
 
-function parsePersistedData(value: unknown): PersistedData | null {
+function parsePersistedData(value: unknown, defaultLanguage: Language): PersistedData | null {
   // Older saves only stored part of the record. Migrate them in place instead
   // of throwing away the player's records; the output is always the current
   // schema version.
   if (
     !isRecord(value) ||
-    (value.version !== 1 && value.version !== 2 && value.version !== STORAGE_VERSION)
+    (value.version !== 1 &&
+      value.version !== 2 &&
+      value.version !== 3 &&
+      value.version !== STORAGE_VERSION)
   ) {
     return null;
   }
 
-  const defaults = createDefaultData();
+  const defaults = createDefaultData("classic", defaultLanguage);
   const settings = isRecord(value.settings) ? value.settings : {};
 
   return {
@@ -119,6 +130,11 @@ function parsePersistedData(value: unknown): PersistedData | null {
       backgroundPackId: isBackgroundPackId(settings.backgroundPackId)
         ? settings.backgroundPackId
         : defaults.settings.backgroundPackId,
+      // v1-v3 did not store a language; migrate them to the canonical one.
+      language:
+        value.version === STORAGE_VERSION && isLanguage(settings.language)
+          ? settings.language
+          : DEFAULT_LANGUAGE,
     },
     stats: parseStats(value.stats, defaults.stats),
     collection: parseCollection(value.collection),
