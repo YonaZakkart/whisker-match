@@ -1,4 +1,5 @@
 import { type MessageKey, type PluralBaseKey, en } from "./en";
+import { es } from "./es";
 import { DEFAULT_LANGUAGE, type Language, type TranslationParams, isLanguage } from "./types";
 
 export type { Language, MessageKey, PluralBaseKey, TranslationParams };
@@ -6,7 +7,7 @@ export { DEFAULT_LANGUAGE, isLanguage };
 
 export type TranslateKey = MessageKey | PluralBaseKey;
 
-const catalogs: Partial<Record<Language, Partial<Record<MessageKey, string>>>> = { en };
+const catalogs: Partial<Record<Language, Partial<Record<MessageKey, string>>>> = { en, es };
 
 function lookup(language: Language, key: MessageKey): string | undefined {
   return catalogs[language]?.[key] ?? en[key];
