@@ -8,6 +8,9 @@ export const en = {
   "common.backToMenu": "← Menu",
   "common.mysteryCat": "Mystery cat",
 
+  "language.en": "English",
+  "language.es": "Español",
+
   "menu.eyebrow": "A pixel cat memory game",
   "menu.tagline": "Flip the cards, find every pair, and chase your best run.",
   "menu.continue": "Continue saved game",
@@ -61,6 +64,8 @@ export const en = {
 
   "options.title": "Options",
   "options.intro": "Make the table yours. These choices are saved on this device.",
+  "options.language": "Language",
+  "options.languageHelp": "Choose the language for the interface.",
   "options.personalization": "Personalization",
   "options.cardBack": "Card back",
   "options.scenery": "Scenery",
