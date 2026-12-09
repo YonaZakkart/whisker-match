@@ -47,7 +47,9 @@ export const OptionsScreen: Component = () => {
             <p class="options__eyebrow">{gameStore.t("options.personalization")}</p>
             <h2 id="language-title">{gameStore.t("options.language")}</h2>
           </div>
-          <span class="options__current">{gameStore.t(`language.${gameStore.language()}`)}</span>
+          <span class="options__current" lang={gameStore.language()}>
+            {gameStore.t(`language.${gameStore.language()}`)}
+          </span>
         </header>
 
         <p class="options__help">{gameStore.t("options.languageHelp")}</p>
@@ -65,7 +67,9 @@ export const OptionsScreen: Component = () => {
                   aria-pressed={isActive()}
                   onClick={() => gameStore.selectLanguage(language)}
                 >
-                  <span class="time-card__label">{gameStore.t(`language.${language}`)}</span>
+                  <span class="time-card__label" lang={language}>
+                    {gameStore.t(`language.${language}`)}
+                  </span>
                   <span class="time-card__meta">{language}</span>
                 </button>
               );
