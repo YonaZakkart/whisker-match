@@ -13,15 +13,20 @@
   </a>
 </p>
 
-**Status:** Playable local MVP, collection & rewards v0.2.1 released. Features, artwork,
-and save formats may change between updates.
+**Status:** Playable local MVP, collection & rewards v0.3.0 released with English and
+Spanish. Features, artwork, and save formats may change between updates.
 
-## What's new in v0.2.1
+## What's new in v0.3.0
 
-- **Accessibility fixes**: keyboard navigation in collection screen, visible focus states, improved contrast for unowned cards and exchange hints, `prefers-reduced-motion` support for reward animation.
-- **Text improvements**: clearer exchange hints (complete/insufficient/sufficient), refined reward messages ("New cat added!", "Duplicate → +1 Lost Pawprint"), more descriptive record badges ("New personal best — moves & time!", "New best: fewest moves!", "New best: fastest time!", "Game saved to records.").
-- **Storage robustness**: saves in `resolving` phase are now rejected during migration (prevents stale mid-mismatch states), `QuotaExceededError` handled gracefully in `saveData`, edge cases covered (duplicate/unknown IDs in collection, invalid pawprints, malformed stats).
-- **No schema change** — still `v3`; existing saves migrate automatically.
+- **English and Spanish interface**: every visible string now comes from a typed catalog.
+  Use `Options > Language` to switch languages without reloading.
+- **Language detection and persistence**: new players start in Spanish when the browser
+  reports an `es-*` locale; an existing save always keeps its chosen language.
+- **Schema `v4`**: saves now store `settings.language`. Version 1, 2, and 3 saves migrate
+  automatically with English as the canonical language.
+- **Accessibility**: language names carry their own `lang` attribute so screen readers
+  pronounce “English” and “Español” correctly; `<html lang>` follows the active language.
+- **No new dependencies** and no gameplay changes.
 
 ## Demo
 
@@ -44,11 +49,14 @@ backend is required.
   and screen-reader support.
 - Three selectable card backs: Classic, Black, and Green.
 - Background packs with morning, afternoon, evening, and midnight variants.
-- `Options > Personalization` for card backs, background packs, and time-of-day previews.
+- **English and Spanish interface (v0.3.0):** language selector in Options, browser
+  detection for new players, and the chosen language saved locally.
+- `Options > Personalization` for language, card backs, background packs, and time-of-day
+  previews.
 - Time-of-day backgrounds follow the local clock automatically; manual time choices are a
   temporary preview and reset when the game is reopened.
 - Move counter, elapsed timer, completion results, and personal records per board size.
-- Safe `localStorage` persistence with schema versioning, validation, and v1 migration.
+- Safe `localStorage` persistence with schema versioning, validation, and v1–v3 migration.
 - Continue an unfinished game after reloading the page.
 - Responsive layout for desktop, tablet, and mobile.
 - Cards stay focusable and announce their board position and state for assistive technology.
@@ -97,6 +105,7 @@ src/
   content/        # Card, card-back, and background catalogs
   game/           # Pure game logic, board sizes, and rules
   collection/     # Pure collection rules: rewards, duplicates, and exchange
+  i18n/           # English/Spanish catalogs and translation helpers
   persistence/    # localStorage adapter, schema validation, records
   store/          # Solid signals/store, timers, personalization, session actions
   components/
@@ -137,12 +146,14 @@ Saved data lives under the `whisker-match:save` key in `localStorage`. It contai
 
 - the selected board size;
 - the selected card back and background pack;
+- **the selected interface language;**
 - per-board records (games won, best moves, best time);
 - **the cat collection: owned cards and Lost Pawprint balance;**
 - an optional unfinished game with its timer.
 
-Version 1 and 2 saves are migrated in place. Malformed or incompatible data is discarded and
-replaced with safe defaults. The temporary time-of-day preview is intentionally not saved.
+Version 1, 2, and 3 saves are migrated in place to schema `v4`. Malformed or incompatible
+data is discarded and replaced with safe defaults. The temporary time-of-day preview is
+intentionally not saved.
 
 ## Deployment
 
