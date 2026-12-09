@@ -1,5 +1,6 @@
 import { getCatCard } from "@/content";
 import type { CardId, Card as CardType } from "@/game";
+import { gameStore } from "@/store/gameStore";
 import type { Component } from "solid-js";
 import { Show } from "solid-js";
 
@@ -20,10 +21,14 @@ export const Card: Component<CardProps> = (props) => {
   const isInteractive = () => props.interactive && isHidden();
 
   const label = () => {
-    if (isHidden()) return `Face-down card ${props.position} of ${props.total}`;
+    if (isHidden()) {
+      return gameStore.t("card.faceDown", { position: props.position, total: props.total });
+    }
 
-    const name = cat()?.name ?? "Mystery cat";
-    return isMatched() ? `${name}, matched` : `${name} card`;
+    const name = cat()?.name ?? gameStore.t("common.mysteryCat");
+    return isMatched()
+      ? gameStore.t("card.matched", { name })
+      : gameStore.t("card.label", { name });
   };
 
   return (
@@ -53,7 +58,7 @@ export const Card: Component<CardProps> = (props) => {
             </Show>
           </span>
           <span class="card__name">
-            <span class="card__name-text">{cat()?.name ?? "Mystery cat"}</span>
+            <span class="card__name-text">{cat()?.name ?? gameStore.t("common.mysteryCat")}</span>
           </span>
         </span>
       </span>

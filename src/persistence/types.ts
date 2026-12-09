@@ -1,8 +1,9 @@
 import type { CollectionState } from "@/collection";
 import type { BackgroundPackId, CardBackId } from "@/content";
 import type { DifficultyId, GameState } from "@/game";
+import type { Language } from "@/i18n";
 
-export const STORAGE_VERSION = 3 as const;
+export const STORAGE_VERSION = 4 as const;
 
 export interface DifficultyStats {
   gamesPlayed: number;
@@ -16,6 +17,7 @@ export interface GameSettings {
   difficulty: DifficultyId;
   cardBackId: CardBackId;
   backgroundPackId: BackgroundPackId;
+  language: Language;
 }
 
 export interface PersistedGame {

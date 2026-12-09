@@ -36,6 +36,7 @@ function findOtherPair(store: Awaited<ReturnType<typeof loadStore>>) {
 
 beforeEach(() => {
   localStorage.clear();
+  document.documentElement.lang = "en";
   vi.useFakeTimers();
   vi.setSystemTime(new Date(2026, 0, 1, 12, 0, 0));
   vi.resetModules();
@@ -176,6 +177,65 @@ describe("game store session flow", () => {
     expect(saved.settings.cardBackId).toBe("midnight");
     expect(saved.settings.difficulty).toBe("marathon");
     expect(saved.activeGame).toBeNull();
+  });
+
+  it("persists the selected language and updates the document language", async () => {
+    const store = await loadStore();
+
+    expect(store.language()).toBe("en");
+    expect(document.documentElement.lang).toBe("en");
+
+    store.selectLanguage("es");
+
+    expect(store.language()).toBe("es");
+    expect(document.documentElement.lang).toBe("es");
+
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+    expect(saved.version).toBe(4);
+    expect(saved.settings.language).toBe("es");
+
+    vi.resetModules();
+    const reloaded = await loadStore();
+
+    expect(reloaded.language()).toBe("es");
+    expect(document.documentElement.lang).toBe("es");
+  });
+
+  it("loads the persisted language into the initial state", async () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(createDefaultData("classic", "es")));
+
+    const store = await loadStore();
+
+    expect(store.language()).toBe("es");
+    expect(document.documentElement.lang).toBe("es");
+  });
+
+  it("ignores an unsupported language", async () => {
+    const store = await loadStore();
+
+    store.selectLanguage("fr" as never);
+
+    expect(store.language()).toBe("en");
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it("translates with the selected language", async () => {
+    const store = await loadStore();
+
+    expect(store.t("menu.play")).toBe("Play");
+
+    store.selectLanguage("es");
+
+    expect(store.t("menu.play")).toBe("Jugar");
+  });
+
+  it("uses the browser language when there is no save", async () => {
+    vi.spyOn(navigator, "languages", "get").mockReturnValue(["es-ES", "en-US"]);
+
+    const store = await loadStore();
+
+    expect(store.language()).toBe("es");
+    expect(document.documentElement.lang).toBe("es");
   });
 
   it("loads the persisted collection into the initial state", async () => {

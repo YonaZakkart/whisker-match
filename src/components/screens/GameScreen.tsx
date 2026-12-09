@@ -20,16 +20,18 @@ export const GameScreen: Component = () => {
     switch (state.phase) {
       case "idle":
         return state.moves === 0
-          ? "Pick two cards to make your first move."
-          : "Pick a card to start the next move.";
+          ? gameStore.t("game.status.firstMove")
+          : gameStore.t("game.status.nextMove");
       case "oneSelected":
-        return "Now find its match.";
+        return gameStore.t("game.status.findOne");
       case "resolving":
-        return "No match. Watch closely…";
+        return gameStore.t("game.status.resolving");
       case "completed":
-        return "All pairs found!";
+        return gameStore.t("game.status.completed");
     }
   };
+
+  const difficultyLabel = () => gameStore.t(`difficulty.${gameStore.difficulty()}.label`);
 
   return (
     <section class="panel panel--game" aria-labelledby="game-title">
@@ -39,33 +41,33 @@ export const GameScreen: Component = () => {
           type="button"
           onClick={() => gameStore.goToMenu()}
         >
-          ← Menu
+          {gameStore.t("common.backToMenu")}
         </button>
         <h1 class="game__title" id="game-title">
-          {config().label} board
+          {gameStore.t("game.title", { difficulty: difficultyLabel() })}
         </h1>
         <button
           class="pixel-button pixel-button--ghost"
           type="button"
           onClick={() => gameStore.restartGame()}
         >
-          Restart
+          {gameStore.t("game.restart")}
         </button>
       </header>
 
-      <div class="hud" aria-label="Game statistics">
+      <div class="hud" aria-label={gameStore.t("game.statsLabel")}>
         <div class="hud__item">
-          <span class="hud__label">Moves</span>
+          <span class="hud__label">{gameStore.t("game.moves")}</span>
           <strong>{state.moves}</strong>
         </div>
         <div class="hud__item">
-          <span class="hud__label">Pairs</span>
+          <span class="hud__label">{gameStore.t("game.pairs")}</span>
           <strong>
             {state.matchedPairs}/{state.totalPairs}
           </strong>
         </div>
         <div class="hud__item">
-          <span class="hud__label">Time</span>
+          <span class="hud__label">{gameStore.t("game.time")}</span>
           <strong>{formatDuration(gameStore.elapsedMs())}</strong>
         </div>
       </div>
@@ -83,23 +85,25 @@ export const GameScreen: Component = () => {
         <Show when={state.phase === "completed"}>
           <dialog class="result" open aria-labelledby="result-title">
             <div class="result__inner">
-              <p class="result__eyebrow">Board cleared</p>
-              <h2 id="result-title">Pawsome!</h2>
+              <p class="result__eyebrow">{gameStore.t("result.eyebrow")}</p>
+              <h2 id="result-title">{gameStore.t("result.title")}</h2>
               <p class="result__summary">
-                You found all {state.totalPairs} pairs in <strong>{state.moves}</strong> moves and{" "}
-                <strong>{formatDuration(gameStore.elapsedMs())}</strong>.
+                {gameStore.t("result.summaryStart", { total: state.totalPairs })}{" "}
+                <strong>{state.moves}</strong> {gameStore.t("result.summaryMiddle")}{" "}
+                <strong>{formatDuration(gameStore.elapsedMs())}</strong>
+                {gameStore.t("result.summaryEnd")}
               </p>
 
               <Show when={gameStore.lastResult()}>
                 {(result) => (
                   <p class="result__badge">
                     {result().isBestMoves && result().isBestTime
-                      ? "New personal best — moves & time!"
+                      ? gameStore.t("result.bestBoth")
                       : result().isBestMoves
-                        ? "New best: fewest moves!"
+                        ? gameStore.t("result.bestMoves")
                         : result().isBestTime
-                          ? "New best: fastest time!"
-                          : "Game saved to records."}
+                          ? gameStore.t("result.bestTime")
+                          : gameStore.t("result.saved")}
                   </p>
                 )}
               </Show>
@@ -113,11 +117,18 @@ export const GameScreen: Component = () => {
                       <img
                         class="result__reward-art"
                         src={card?.image ?? ""}
-                        alt={card ? `${card.name}, ${isNew ? "new cat" : "duplicate"}` : ""}
+                        alt={
+                          card
+                            ? gameStore.t(
+                                isNew ? "result.rewardAltNew" : "result.rewardAltDuplicate",
+                                { name: card.name },
+                              )
+                            : ""
+                        }
                         draggable={false}
                       />
                       <p class="result__reward-text">
-                        {isNew ? "New cat added!" : "Duplicate → +1 Lost Pawprint"}
+                        {gameStore.t(isNew ? "result.rewardNew" : "result.rewardDuplicate")}
                       </p>
                       <p class="result__reward-name">{card?.name}</p>
                     </div>
@@ -134,10 +145,10 @@ export const GameScreen: Component = () => {
                   type="button"
                   onClick={() => gameStore.restartGame()}
                 >
-                  Play again
+                  {gameStore.t("result.playAgain")}
                 </button>
                 <button class="pixel-button" type="button" onClick={() => gameStore.goToMenu()}>
-                  Menu
+                  {gameStore.t("common.menu")}
                 </button>
               </div>
             </div>

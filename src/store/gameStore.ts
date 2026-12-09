@@ -24,6 +24,14 @@ import {
   isDifficultyId,
   reduce,
 } from "@/game";
+import {
+  type Language,
+  type TranslateKey,
+  type TranslationParams,
+  detectLanguage,
+  isLanguage,
+  translate,
+} from "@/i18n";
 import { recordCompletedGame } from "@/persistence/stats";
 import { loadData, saveData } from "@/persistence/storage";
 import { type PersistedData, type PersistedGame, STORAGE_VERSION } from "@/persistence/types";
@@ -40,7 +48,12 @@ export interface GameResult {
   isBestTime: boolean;
 }
 
-const loaded = loadData();
+function getNavigatorLanguages(): readonly string[] {
+  if (typeof navigator === "undefined") return [];
+  return navigator.languages?.length ? navigator.languages : [navigator.language];
+}
+
+const loaded = loadData(undefined, detectLanguage(getNavigatorLanguages()));
 const initialDifficulty = loaded.settings.difficulty;
 const initialActiveGame = loaded.activeGame;
 const CATALOG_PAIR_IDS = CAT_CARDS.map((card) => card.pairId);
@@ -53,6 +66,7 @@ const [cardBackId, setCardBackId] = createSignal<CardBackId>(
 const [backgroundPackId, setBackgroundPackId] = createSignal<BackgroundPackId>(
   loaded.settings.backgroundPackId ?? DEFAULT_BACKGROUND_PACK_ID,
 );
+const [language, setLanguage] = createSignal<Language>(loaded.settings.language);
 const [stats, setStats] = createStore(loaded.stats);
 const [collection, setCollection] = createSignal<CollectionState>(loaded.collection);
 const [lastReward, setLastReward] = createSignal<RewardEvent | null>(null);
@@ -78,6 +92,16 @@ let resolveTimer: number | null = null;
 
 function currentDifficultyConfig() {
   return DIFFICULTIES[difficulty()];
+}
+
+function t(key: TranslateKey, params?: TranslationParams): string {
+  return translate(language(), key, params);
+}
+
+function applyDocumentLanguage(next: Language) {
+  if (typeof document !== "undefined") {
+    document.documentElement.lang = next;
+  }
 }
 
 function hasSavedGame() {
@@ -136,6 +160,7 @@ function buildData(activeGame: PersistedGame | null): PersistedData {
       difficulty: difficulty(),
       cardBackId: cardBackId(),
       backgroundPackId: backgroundPackId(),
+      language: language(),
     },
     stats: unwrap(stats),
     collection: collection(),
@@ -333,6 +358,14 @@ function selectBackgroundPack(nextPackId: BackgroundPackId) {
   persistSettingsAndStats();
 }
 
+function selectLanguage(nextLanguage: Language) {
+  if (!isLanguage(nextLanguage) || nextLanguage === language()) return;
+
+  setLanguage(nextLanguage);
+  persistSettingsAndStats();
+  applyDocumentLanguage(nextLanguage);
+}
+
 /**
  * Sets a temporary time-of-day preview. Passing `null` returns to "Auto",
  * which follows the user's clock again.
@@ -344,6 +377,7 @@ function selectTimePeriod(nextPeriod: TimePeriod | null) {
 }
 
 if (typeof window !== "undefined") {
+  applyDocumentLanguage(language());
   window.addEventListener("pagehide", persistCurrentGame);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
@@ -356,6 +390,7 @@ export const gameStore = {
   screen,
   difficulty,
   difficultyConfig: currentDifficultyConfig,
+  t,
   game,
   stats,
   collection,
@@ -367,6 +402,7 @@ export const gameStore = {
   cardBackId,
   cardBack: currentCardBack,
   backgroundPackId,
+  language,
   activeTimePeriod,
   backgroundImage,
   timePeriodOverride,
@@ -385,5 +421,6 @@ export const gameStore = {
   selectDifficulty,
   selectCardBack,
   selectBackgroundPack,
+  selectLanguage,
   selectTimePeriod,
 };

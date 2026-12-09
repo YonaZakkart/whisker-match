@@ -6,17 +6,21 @@ import { For, Show } from "solid-js";
 
 export const MenuScreen: Component = () => {
   const selectedConfig = () => gameStore.difficultyConfig();
+  const selectedId = () => gameStore.difficulty();
   const selectedStats = () => gameStore.stats[gameStore.difficulty()];
+  const difficultyLabel = (id = selectedId()) => gameStore.t(`difficulty.${id}.label`);
+  const difficultySummary = (config = selectedConfig()) =>
+    gameStore.t("difficulty.summary", { pairs: config.pairs, cards: config.pairs * 2 });
 
   return (
     <section class="panel panel--menu" aria-labelledby="menu-title">
       <header class="brand">
-        <p class="brand__eyebrow">A pixel cat memory game</p>
+        <p class="brand__eyebrow">{gameStore.t("menu.eyebrow")}</p>
         <h1 class="brand__title" id="menu-title" aria-label="Whisker Match">
           <span>Whisker</span>
           <span>Match</span>
         </h1>
-        <p class="brand__tagline">Flip the cards, find every pair, and chase your best run.</p>
+        <p class="brand__tagline">{gameStore.t("menu.tagline")}</p>
       </header>
 
       <div class="menu__actions">
@@ -26,12 +30,12 @@ export const MenuScreen: Component = () => {
             type="button"
             onClick={() => gameStore.continueGame()}
           >
-            Continue saved game
+            {gameStore.t("menu.continue")}
           </button>
         </Show>
 
         <fieldset class="difficulty">
-          <legend class="visually-hidden">Board size</legend>
+          <legend class="visually-hidden">{gameStore.t("menu.boardSize")}</legend>
           <For each={DIFFICULTY_IDS}>
             {(id) => {
               const config = DIFFICULTIES[id];
@@ -45,8 +49,8 @@ export const MenuScreen: Component = () => {
                   classList={{ "difficulty__option--active": isActive() }}
                   onClick={() => gameStore.selectDifficulty(id)}
                 >
-                  <span class="difficulty__label">{config.label}</span>
-                  <span class="difficulty__meta">{config.description}</span>
+                  <span class="difficulty__label">{difficultyLabel(id)}</span>
+                  <span class="difficulty__meta">{difficultySummary(config)}</span>
                 </button>
               );
             }}
@@ -62,7 +66,7 @@ export const MenuScreen: Component = () => {
           type="button"
           onClick={() => gameStore.startGame()}
         >
-          {gameStore.hasSavedGame() ? "Start new game" : "Play"}
+          {gameStore.t(gameStore.hasSavedGame() ? "menu.startNew" : "menu.play")}
         </button>
 
         <button
@@ -70,7 +74,7 @@ export const MenuScreen: Component = () => {
           type="button"
           onClick={() => gameStore.goToCollection()}
         >
-          Collection
+          {gameStore.t("menu.collection")}
         </button>
 
         <button
@@ -78,31 +82,31 @@ export const MenuScreen: Component = () => {
           type="button"
           onClick={() => gameStore.goToOptions()}
         >
-          Options
+          {gameStore.t("menu.options")}
         </button>
 
         <Show when={gameStore.hasSavedGame()}>
-          <p class="menu__warning">Starting a new board replaces your saved game.</p>
+          <p class="menu__warning">{gameStore.t("menu.replaceWarning")}</p>
         </Show>
       </div>
 
       <article class="stats-card">
         <header class="stats-card__header">
-          <h2>{selectedConfig().label} records</h2>
-          <span>{selectedConfig().description}</span>
+          <h2>{gameStore.t("menu.recordsTitle", { difficulty: difficultyLabel() })}</h2>
+          <span>{difficultySummary()}</span>
         </header>
 
         <dl class="stats-grid">
           <div>
-            <dt>Games won</dt>
+            <dt>{gameStore.t("menu.gamesWon")}</dt>
             <dd>{selectedStats().gamesPlayed}</dd>
           </div>
           <div>
-            <dt>Best moves</dt>
+            <dt>{gameStore.t("menu.bestMoves")}</dt>
             <dd>{selectedStats().bestMoves ?? "—"}</dd>
           </div>
           <div>
-            <dt>Best time</dt>
+            <dt>{gameStore.t("menu.bestTime")}</dt>
             <dd>
               {selectedStats().bestTimeMs === null
                 ? "—"
@@ -113,15 +117,15 @@ export const MenuScreen: Component = () => {
       </article>
 
       <details class="how-to">
-        <summary>How to play</summary>
+        <summary>{gameStore.t("menu.howToPlay")}</summary>
         <ul>
-          <li>One move is exactly two card flips.</li>
-          <li>Matched cats stay face-up on the board.</li>
-          <li>Fewer moves and a faster time make a better record.</li>
+          <li>{gameStore.t("menu.howToPlayMove")}</li>
+          <li>{gameStore.t("menu.howToPlayMatched")}</li>
+          <li>{gameStore.t("menu.howToPlayRecord")}</li>
         </ul>
       </details>
 
-      <p class="menu__note">Your records and unfinished game are saved in this browser.</p>
+      <p class="menu__note">{gameStore.t("menu.savedNote")}</p>
     </section>
   );
 };
