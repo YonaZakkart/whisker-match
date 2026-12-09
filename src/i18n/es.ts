@@ -7,6 +7,9 @@ export const es: Record<MessageKey, string> = {
   "common.backToMenu": "← Menú",
   "common.mysteryCat": "Gato misterioso",
 
+  "language.en": "English",
+  "language.es": "Español",
+
   "menu.eyebrow": "Un juego de memoria de gatos pixel art",
   "menu.tagline": "Voltea las cartas, encuentra todas las parejas y supera tu mejor marca.",
   "menu.continue": "Continuar partida guardada",
@@ -60,6 +63,8 @@ export const es: Record<MessageKey, string> = {
 
   "options.title": "Opciones",
   "options.intro": "Haz tuyo el tablero. Estas elecciones se guardan en este dispositivo.",
+  "options.language": "Idioma",
+  "options.languageHelp": "Elige el idioma de la interfaz.",
   "options.personalization": "Personalización",
   "options.cardBack": "Dorso de carta",
   "options.scenery": "Ambiente",

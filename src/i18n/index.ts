@@ -7,6 +7,14 @@ export { DEFAULT_LANGUAGE, isLanguage };
 
 export type TranslateKey = MessageKey | PluralBaseKey;
 
+export const LANGUAGES: readonly Language[] = ["en", "es"];
+
+export function detectLanguage(navigatorLanguages: readonly string[]): Language {
+  return navigatorLanguages.some((language) => language.toLowerCase().startsWith("es"))
+    ? "es"
+    : DEFAULT_LANGUAGE;
+}
+
 const catalogs: Partial<Record<Language, Partial<Record<MessageKey, string>>>> = { en, es };
 
 function lookup(language: Language, key: MessageKey): string | undefined {

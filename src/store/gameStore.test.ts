@@ -219,6 +219,25 @@ describe("game store session flow", () => {
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 
+  it("translates with the selected language", async () => {
+    const store = await loadStore();
+
+    expect(store.t("menu.play")).toBe("Play");
+
+    store.selectLanguage("es");
+
+    expect(store.t("menu.play")).toBe("Jugar");
+  });
+
+  it("uses the browser language when there is no save", async () => {
+    vi.spyOn(navigator, "languages", "get").mockReturnValue(["es-ES", "en-US"]);
+
+    const store = await loadStore();
+
+    expect(store.language()).toBe("es");
+    expect(document.documentElement.lang).toBe("es");
+  });
+
   it("loads the persisted collection into the initial state", async () => {
     seedCollection({ ownedPairIds: ["1", "2"], pawprints: 4 });
 

@@ -28,6 +28,7 @@ import {
   type Language,
   type TranslateKey,
   type TranslationParams,
+  detectLanguage,
   isLanguage,
   translate,
 } from "@/i18n";
@@ -47,7 +48,12 @@ export interface GameResult {
   isBestTime: boolean;
 }
 
-const loaded = loadData();
+function getNavigatorLanguages(): readonly string[] {
+  if (typeof navigator === "undefined") return [];
+  return navigator.languages?.length ? navigator.languages : [navigator.language];
+}
+
+const loaded = loadData(undefined, detectLanguage(getNavigatorLanguages()));
 const initialDifficulty = loaded.settings.difficulty;
 const initialActiveGame = loaded.activeGame;
 const CATALOG_PAIR_IDS = CAT_CARDS.map((card) => card.pairId);

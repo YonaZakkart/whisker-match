@@ -5,6 +5,7 @@ import {
   getBackgroundPack,
   getCardBack,
 } from "@/content";
+import { LANGUAGES } from "@/i18n";
 import { gameStore } from "@/store/gameStore";
 import type { Component } from "solid-js";
 import { For, Show } from "solid-js";
@@ -39,6 +40,39 @@ export const OptionsScreen: Component = () => {
       </header>
 
       <p class="options__intro">{gameStore.t("options.intro")}</p>
+
+      <section class="options__section" aria-labelledby="language-title">
+        <header class="options__section-header">
+          <div>
+            <p class="options__eyebrow">{gameStore.t("options.personalization")}</p>
+            <h2 id="language-title">{gameStore.t("options.language")}</h2>
+          </div>
+          <span class="options__current">{gameStore.t(`language.${gameStore.language()}`)}</span>
+        </header>
+
+        <p class="options__help">{gameStore.t("options.languageHelp")}</p>
+
+        <div class="time-grid">
+          <For each={LANGUAGES}>
+            {(language) => {
+              const isActive = () => gameStore.language() === language;
+
+              return (
+                <button
+                  type="button"
+                  class="time-card"
+                  classList={{ "time-card--active": isActive() }}
+                  aria-pressed={isActive()}
+                  onClick={() => gameStore.selectLanguage(language)}
+                >
+                  <span class="time-card__label">{gameStore.t(`language.${language}`)}</span>
+                  <span class="time-card__meta">{language}</span>
+                </button>
+              );
+            }}
+          </For>
+        </div>
+      </section>
 
       <section class="options__section" aria-labelledby="card-back-title">
         <header class="options__section-header">
