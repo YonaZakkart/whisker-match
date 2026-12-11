@@ -68,7 +68,11 @@ describe("recordCompletedGame", () => {
     let history: CompletedGame[] = [];
 
     for (let index = 1; index <= MAX_HISTORY + 5; index++) {
-      const result = recordCompletedGame(stats, history, run(index + 5, index * 1000, 3, "relaxed"));
+      const result = recordCompletedGame(
+        stats,
+        history,
+        run(index + 5, index * 1000, 3, "relaxed"),
+      );
       stats = result.stats;
       history = result.history;
     }

@@ -18,6 +18,7 @@ export const en = {
   "menu.play": "Play",
   "menu.startNew": "Start new game",
   "menu.collection": "Collection",
+  "menu.stats": "Statistics",
   "menu.options": "Options",
   "menu.replaceWarning": "Starting a new board replaces your saved game.",
   "menu.recordsTitle": "{difficulty} records",
@@ -102,6 +103,17 @@ export const en = {
   "collection.resultNew": "New cat added: {name}!",
   "collection.resultDuplicate": "Duplicate ({name}) → +1 Lost Pawprint.",
 
+  "stats.title": "Statistics",
+  "stats.intro": "Your progress across every board size.",
+  "stats.gamesCompleted": "Games completed",
+  "stats.totalMoves": "Total moves",
+  "stats.totalMismatches": "Mismatches",
+  "stats.totalTime": "Total time",
+  "stats.recent": "Recent games",
+  "stats.recentEmpty": "No completed games yet. Finish a board to see it here.",
+  "stats.gameMoves_one": "{count} move",
+  "stats.gameMoves_other": "{count} moves",
+
   "card.faceDown": "Face-down card {position} of {total}",
   "card.matched": "{name}, matched",
   "card.label": "{name} card",
@@ -110,4 +122,4 @@ export const en = {
 export type MessageKey = keyof typeof en;
 
 /** Base key for messages that have plural variants (`_one`, `_other`, ...). */
-export type PluralBaseKey = "collection.needMore";
+export type PluralBaseKey = "collection.needMore" | "stats.gameMoves";
