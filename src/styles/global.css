@@ -1495,6 +1495,12 @@ button {
     flex-direction: column;
     gap: 0.15rem;
   }
+
+  .stats-section__header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
 }
 
 @media (max-width: 480px) {
