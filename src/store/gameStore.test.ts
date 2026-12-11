@@ -196,7 +196,7 @@ describe("game store session flow", () => {
     expect(document.documentElement.lang).toBe("es");
 
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-    expect(saved.version).toBe(5);
+    expect(saved.version).toBe(6);
     expect(saved.settings.language).toBe("es");
 
     vi.resetModules();
@@ -272,12 +272,16 @@ describe("game store session flow", () => {
     store.selectCard(lastPair[1].id);
 
     expect(setItem).toHaveBeenCalledTimes(1);
-    expect(store.collection()).toEqual({ ownedPairIds: ["1"], pawprints: 0 });
+    expect(store.collection()).toEqual({ ownedPairIds: ["1"], pawprints: 6 });
+    expect(store.achievements().unlockedIds).toEqual(
+      expect.arrayContaining(["first-win", "relaxed-clear", "perfect-run", "speed-run"]),
+    );
     expect(store.lastReward()?.kind).toBe("new-card");
     expect(store.lastReward()?.pairId).toBe("1");
 
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-    expect(saved.collection).toEqual({ ownedPairIds: ["1"], pawprints: 0 });
+    expect(saved.collection).toEqual({ ownedPairIds: ["1"], pawprints: 6 });
+    expect(saved.achievements.unlockedIds).toEqual(expect.arrayContaining(["first-win"]));
     expect(saved.activeGame).toBeNull();
     expect(saved.stats.relaxed.gamesPlayed).toBe(1);
   });
@@ -291,10 +295,38 @@ describe("game store session flow", () => {
     completeCurrentGame(store);
 
     expect(store.lastReward()?.kind).toBe("duplicate");
-    expect(store.collection()).toEqual({ ownedPairIds: CATALOG_IDS, pawprints: 3 });
+    expect(store.collection()).toEqual({ ownedPairIds: CATALOG_IDS, pawprints: 18 });
 
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-    expect(saved.collection).toEqual({ ownedPairIds: CATALOG_IDS, pawprints: 3 });
+    expect(saved.collection).toEqual({ ownedPairIds: CATALOG_IDS, pawprints: 18 });
+  });
+
+  it("unlocks achievements on completion and grants their pawprints", async () => {
+    const store = await loadStore();
+    store.startGame("relaxed");
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    completeCurrentGame(store);
+
+    expect(store.achievements().unlockedIds).toEqual(
+      expect.arrayContaining(["first-win", "relaxed-clear", "perfect-run", "speed-run"]),
+    );
+    expect(store.lastUnlocked().length).toBeGreaterThan(0);
+    expect(store.collection().pawprints).toBe(6);
+
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+    expect(saved.achievements.unlockedIds).toEqual(expect.arrayContaining(["first-win"]));
+    expect(saved.counters).toEqual({ exchangesMade: 0 });
+  });
+
+  it("unlocks achievements already satisfied by a loaded save", async () => {
+    seedCollection({ ownedPairIds: CATALOG_IDS, pawprints: 0 });
+
+    const store = await loadStore();
+
+    expect(store.achievements().unlockedIds).toEqual(
+      expect.arrayContaining(["collector", "completionist"]),
+    );
+    expect(store.collection().pawprints).toBe(7);
   });
 
   it("does not grant a reward when the player leaves or restarts", async () => {
@@ -333,11 +365,11 @@ describe("game store session flow", () => {
     expect(reward?.source).toBe("exchange");
     expect(reward?.kind).toBe("new-card");
     expect(reward?.pairId).toBe("5");
-    expect(store.collection()).toEqual({ ownedPairIds: ["1", "5"], pawprints: 0 });
+    expect(store.collection()).toEqual({ ownedPairIds: ["1", "5"], pawprints: 1 });
     expect(store.lastExchange()).toEqual(reward);
 
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-    expect(saved.collection).toEqual({ ownedPairIds: ["1", "5"], pawprints: 0 });
+    expect(saved.collection).toEqual({ ownedPairIds: ["1", "5"], pawprints: 1 });
 
     store.clearLastExchange();
     expect(store.lastExchange()).toBeNull();
@@ -351,7 +383,7 @@ describe("game store session flow", () => {
     const reward = store.exchangePawprints();
 
     expect(reward?.kind).toBe("duplicate");
-    expect(store.collection()).toEqual({ ownedPairIds: ["1"], pawprints: 1 });
+    expect(store.collection()).toEqual({ ownedPairIds: ["1"], pawprints: 2 });
   });
 
   it("blocks exchanges without enough pawprints or with a complete collection", async () => {
@@ -366,7 +398,7 @@ describe("game store session flow", () => {
     store = await loadStore();
 
     expect(store.exchangePawprints()).toBeNull();
-    expect(store.collection()).toEqual({ ownedPairIds: CATALOG_IDS, pawprints: 3 });
+    expect(store.collection()).toEqual({ ownedPairIds: CATALOG_IDS, pawprints: 10 });
   });
 
   it("opens the stats screen and returns to the menu", async () => {

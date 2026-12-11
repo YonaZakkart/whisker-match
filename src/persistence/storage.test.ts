@@ -92,6 +92,8 @@ describe("local persistence", () => {
         },
       ],
       collection: { ownedPairIds: ["1", "3"], pawprints: 7 },
+      achievements: { unlockedIds: ["first-win", "collector"] },
+      counters: { exchangesMade: 2 },
       activeGame: {
         difficulty: "relaxed",
         state,
@@ -185,7 +187,7 @@ describe("local persistence", () => {
 
     const data = loadData();
 
-    expect(data.version).toBe(5);
+    expect(data.version).toBe(STORAGE_VERSION);
     expect(data.settings.language).toBe("es");
     expect(data.stats.relaxed).toEqual({
       gamesPlayed: 2,
@@ -198,6 +200,48 @@ describe("local persistence", () => {
     expect(data.stats.marathon.bestMoves).toBe(16);
     expect(data.history).toEqual([]);
     expect(data.collection).toEqual({ ownedPairIds: ["1"], pawprints: 2 });
+    expect(data.achievements).toEqual({ unlockedIds: [] });
+    expect(data.counters).toEqual({ exchangesMade: 0 });
+  });
+
+  it("migrates a version 5 save to v6 with empty achievements", () => {
+    const base = createDefaultData("classic", "es");
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 5,
+        settings: base.settings,
+        stats: base.stats,
+        history: [{ difficulty: "relaxed", moves: 3, mismatches: 0, timeMs: 1000, completedAt: 1 }],
+        collection: { ownedPairIds: ["1"], pawprints: 2 },
+        activeGame: null,
+      }),
+    );
+
+    const data = loadData();
+
+    expect(data.version).toBe(6);
+    expect(data.settings.language).toBe("es");
+    expect(data.history).toHaveLength(1);
+    expect(data.collection).toEqual({ ownedPairIds: ["1"], pawprints: 2 });
+    expect(data.achievements).toEqual({ unlockedIds: [] });
+    expect(data.counters).toEqual({ exchangesMade: 0 });
+  });
+
+  it("skips invalid achievement ids and counters", () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        ...createDefaultData(),
+        achievements: { unlockedIds: ["first-win", "bogus", "first-win", 3] },
+        counters: { exchangesMade: -1 },
+      }),
+    );
+
+    const data = loadData();
+
+    expect(data.achievements).toEqual({ unlockedIds: ["first-win"] });
+    expect(data.counters).toEqual({ exchangesMade: 0 });
   });
 
   it("skips invalid history entries", () => {
