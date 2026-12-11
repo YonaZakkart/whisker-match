@@ -1,4 +1,10 @@
-import { type AchievementContext, type AchievementId, applyAchievements } from "@/achievements";
+import {
+  type AchievementContext,
+  type AchievementId,
+  type AchievementProgress,
+  applyAchievements,
+  getAchievement,
+} from "@/achievements";
 import { type CollectionState, type RewardEvent, exchange, rollReward } from "@/collection";
 import {
   type BackgroundPackId,
@@ -46,7 +52,7 @@ import {
 import { createSignal } from "solid-js";
 import { createStore, reconcile, unwrap } from "solid-js/store";
 
-export type Screen = "menu" | "game" | "options" | "collection" | "stats";
+export type Screen = "menu" | "game" | "options" | "collection" | "stats" | "achievements";
 
 export interface GameResult {
   difficulty: DifficultyId;
@@ -176,6 +182,19 @@ function applyAchievementCheck(context: AchievementContext) {
 
 function clearLastUnlocked() {
   setLastUnlocked([]);
+}
+
+function achievementProgress(id: AchievementId): AchievementProgress | null {
+  const achievement = getAchievement(id);
+  if (!achievement) return null;
+
+  return achievement.progress({
+    stats: unwrap(stats),
+    collection: collection(),
+    history: history(),
+    counters: counters(),
+    catalogPairIds: CATALOG_PAIR_IDS,
+  });
 }
 
 function buildData(activeGame: PersistedGame | null): PersistedData {
@@ -395,6 +414,10 @@ function goToStats() {
   setScreen("stats");
 }
 
+function goToAchievements() {
+  setScreen("achievements");
+}
+
 function selectDifficulty(nextDifficulty: DifficultyId) {
   if (!isDifficultyId(nextDifficulty) || nextDifficulty === difficulty()) return;
 
@@ -474,6 +497,7 @@ export const gameStore = {
   collection,
   achievements,
   lastUnlocked,
+  achievementProgress,
   lastReward,
   lastExchange,
   elapsedMs,
@@ -500,6 +524,7 @@ export const gameStore = {
   goToCollection,
   goToOptions,
   goToStats,
+  goToAchievements,
   selectDifficulty,
   selectCardBack,
   selectBackgroundPack,

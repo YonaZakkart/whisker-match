@@ -19,6 +19,7 @@ export const en = {
   "menu.startNew": "Start new game",
   "menu.collection": "Collection",
   "menu.stats": "Statistics",
+  "menu.achievements": "Achievements",
   "menu.options": "Options",
   "menu.replaceWarning": "Starting a new board replaces your saved game.",
   "menu.recordsTitle": "{difficulty} records",
@@ -114,6 +115,41 @@ export const en = {
   "stats.gameMoves_one": "{count} move",
   "stats.gameMoves_other": "{count} moves",
 
+  "achievements.title": "Achievements",
+  "achievements.intro": "Milestones you earn as you play.",
+  "achievements.unlocked": "Unlocked",
+  "achievements.locked": "Locked",
+  "achievements.progress": "{current} / {target}",
+  "achievements.reward_one": "+{count} pawprint",
+  "achievements.reward_other": "+{count} pawprints",
+  "achievements.toast_one": "Achievement unlocked!",
+  "achievements.toast_other": "{count} achievements unlocked!",
+
+  "achievements.first-win.name": "First Paws",
+  "achievements.first-win.desc": "Complete your first board.",
+  "achievements.relaxed-clear.name": "Easy Does It",
+  "achievements.relaxed-clear.desc": "Complete a Relaxed board.",
+  "achievements.classic-clear.name": "Classic Cat",
+  "achievements.classic-clear.desc": "Complete a Classic board.",
+  "achievements.marathon-clear.name": "Marathon Mouser",
+  "achievements.marathon-clear.desc": "Complete a Marathon board.",
+  "achievements.perfect-run.name": "Flawless",
+  "achievements.perfect-run.desc": "Complete a board with no mismatches.",
+  "achievements.speed-run.name": "Quick Paws",
+  "achievements.speed-run.desc": "Set a best time under 90 seconds.",
+  "achievements.collector.name": "Collector",
+  "achievements.collector.desc": "Collect 4 different cats.",
+  "achievements.completionist.name": "Completionist",
+  "achievements.completionist.desc": "Collect all 8 cats.",
+  "achievements.dedicated.name": "Dedicated",
+  "achievements.dedicated.desc": "Complete 10 games.",
+  "achievements.veteran.name": "Veteran",
+  "achievements.veteran.desc": "Complete 25 games.",
+  "achievements.generous.name": "Generous",
+  "achievements.generous.desc": "Exchange pawprints for a cat.",
+  "achievements.pawprint-pile.name": "Pawprint Pile",
+  "achievements.pawprint-pile.desc": "Hold 10 Lost Pawprints.",
+
   "card.faceDown": "Face-down card {position} of {total}",
   "card.matched": "{name}, matched",
   "card.label": "{name} card",
@@ -122,4 +158,8 @@ export const en = {
 export type MessageKey = keyof typeof en;
 
 /** Base key for messages that have plural variants (`_one`, `_other`, ...). */
-export type PluralBaseKey = "collection.needMore" | "stats.gameMoves";
+export type PluralBaseKey =
+  | "collection.needMore"
+  | "stats.gameMoves"
+  | "achievements.reward"
+  | "achievements.toast";
