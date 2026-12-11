@@ -15,8 +15,9 @@ import {
   isDifficultyId,
 } from "@/game";
 import { DEFAULT_LANGUAGE, type Language, isLanguage } from "@/i18n";
-import { createEmptyStats } from "./stats";
+import { MAX_HISTORY, createEmptyStats } from "./stats";
 import {
+  type CompletedGame,
   type DifficultyStats,
   type PersistedData,
   type PersistedGame,
@@ -46,6 +47,7 @@ export function createDefaultData(
       language,
     },
     stats,
+    history: [],
     collection: createEmptyCollection(),
     activeGame: null,
   };
@@ -110,6 +112,7 @@ function parsePersistedData(value: unknown, defaultLanguage: Language): Persiste
     (value.version !== 1 &&
       value.version !== 2 &&
       value.version !== 3 &&
+      value.version !== 4 &&
       value.version !== STORAGE_VERSION)
   ) {
     return null;
@@ -117,6 +120,8 @@ function parsePersistedData(value: unknown, defaultLanguage: Language): Persiste
 
   const defaults = createDefaultData("classic", defaultLanguage);
   const settings = isRecord(value.settings) ? value.settings : {};
+  // v1-v3 did not store a language; only v4+ preserves a valid preference.
+  const languageAware = value.version === 4 || value.version === STORAGE_VERSION;
 
   return {
     version: STORAGE_VERSION,
@@ -132,11 +137,10 @@ function parsePersistedData(value: unknown, defaultLanguage: Language): Persiste
         : defaults.settings.backgroundPackId,
       // v1-v3 did not store a language; migrate them to the canonical one.
       language:
-        value.version === STORAGE_VERSION && isLanguage(settings.language)
-          ? settings.language
-          : DEFAULT_LANGUAGE,
+        languageAware && isLanguage(settings.language) ? settings.language : DEFAULT_LANGUAGE,
     },
     stats: parseStats(value.stats, defaults.stats),
+    history: parseHistory(value.history),
     collection: parseCollection(value.collection),
     activeGame: parseActiveGame(value.activeGame),
   };
@@ -226,7 +230,37 @@ function parseDifficultyStats(
     gamesPlayed: isNonNegativeInteger(value.gamesPlayed) ? value.gamesPlayed : fallback.gamesPlayed,
     bestMoves,
     bestTimeMs,
+    totalMoves: isNonNegativeInteger(value.totalMoves) ? value.totalMoves : fallback.totalMoves,
+    totalMismatches: isNonNegativeInteger(value.totalMismatches)
+      ? value.totalMismatches
+      : fallback.totalMismatches,
+    totalTimeMs: isNonNegativeNumber(value.totalTimeMs) ? value.totalTimeMs : fallback.totalTimeMs,
   };
+}
+
+function parseHistory(value: unknown): CompletedGame[] {
+  if (!Array.isArray(value)) return [];
+
+  const history: CompletedGame[] = [];
+
+  for (const entry of value) {
+    if (!isRecord(entry) || !isDifficultyId(entry.difficulty)) continue;
+    if (!isPositiveInteger(entry.moves)) continue;
+    if (!isNonNegativeInteger(entry.mismatches)) continue;
+    if (!isNonNegativeNumber(entry.timeMs)) continue;
+
+    history.push({
+      difficulty: entry.difficulty,
+      moves: entry.moves,
+      mismatches: entry.mismatches,
+      timeMs: entry.timeMs,
+      completedAt: isNonNegativeNumber(entry.completedAt) ? entry.completedAt : 0,
+    });
+
+    if (history.length >= MAX_HISTORY) break;
+  }
+
+  return history;
 }
 
 function parseActiveGame(value: unknown): PersistedGame | null {

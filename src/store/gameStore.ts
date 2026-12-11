@@ -34,11 +34,16 @@ import {
 } from "@/i18n";
 import { recordCompletedGame } from "@/persistence/stats";
 import { loadData, saveData } from "@/persistence/storage";
-import { type PersistedData, type PersistedGame, STORAGE_VERSION } from "@/persistence/types";
+import {
+  type CompletedGame,
+  type PersistedData,
+  type PersistedGame,
+  STORAGE_VERSION,
+} from "@/persistence/types";
 import { createSignal } from "solid-js";
 import { createStore, reconcile, unwrap } from "solid-js/store";
 
-export type Screen = "menu" | "game" | "options" | "collection";
+export type Screen = "menu" | "game" | "options" | "collection" | "stats";
 
 export interface GameResult {
   difficulty: DifficultyId;
@@ -68,6 +73,7 @@ const [backgroundPackId, setBackgroundPackId] = createSignal<BackgroundPackId>(
 );
 const [language, setLanguage] = createSignal<Language>(loaded.settings.language);
 const [stats, setStats] = createStore(loaded.stats);
+const [history, setHistory] = createSignal<CompletedGame[]>(loaded.history);
 const [collection, setCollection] = createSignal<CollectionState>(loaded.collection);
 const [lastReward, setLastReward] = createSignal<RewardEvent | null>(null);
 const [lastExchange, setLastExchange] = createSignal<RewardEvent | null>(null);
@@ -163,6 +169,7 @@ function buildData(activeGame: PersistedGame | null): PersistedData {
       language: language(),
     },
     stats: unwrap(stats),
+    history: history(),
     collection: collection(),
     activeGame,
   };
@@ -209,10 +216,16 @@ function completeGame(finalState: GameState) {
   stopTimer();
 
   const finalElapsed = elapsedMs();
-  const record = recordCompletedGame(stats[difficulty()], finalState.moves, finalElapsed);
+  const record = recordCompletedGame(stats[difficulty()], history(), {
+    difficulty: difficulty(),
+    moves: finalState.moves,
+    timeMs: finalElapsed,
+    totalPairs: finalState.totalPairs,
+  });
   const reward = rollReward(collection(), CATALOG_PAIR_IDS);
 
   setStats(difficulty(), record.stats);
+  setHistory(record.history);
   setCollection(reward.collection);
   setLastReward(reward);
   setLastResult({
@@ -337,6 +350,10 @@ function goToOptions() {
   setScreen("options");
 }
 
+function goToStats() {
+  setScreen("stats");
+}
+
 function selectDifficulty(nextDifficulty: DifficultyId) {
   if (!isDifficultyId(nextDifficulty) || nextDifficulty === difficulty()) return;
 
@@ -393,6 +410,7 @@ export const gameStore = {
   t,
   game,
   stats,
+  history,
   collection,
   lastReward,
   lastExchange,
@@ -418,6 +436,7 @@ export const gameStore = {
   goToMenu,
   goToCollection,
   goToOptions,
+  goToStats,
   selectDifficulty,
   selectCardBack,
   selectBackgroundPack,
