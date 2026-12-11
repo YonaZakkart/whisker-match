@@ -79,6 +79,7 @@ body::after {
 
 button {
   font: inherit;
+  -webkit-tap-highlight-color: transparent;
 }
 
 #root {
@@ -1206,6 +1207,17 @@ button {
 
 .game__status--success {
   color: #a8e09b;
+}
+
+/* Touch press feedback: keep the retro, physical feel without relying on hover. */
+.card:not([aria-disabled="true"]):active {
+  transform: translateY(1px) scale(0.97);
+}
+
+.difficulty__option:active,
+.option-tile:active,
+.time-card:active {
+  transform: translateY(1px);
 }
 
 /* Motion */
