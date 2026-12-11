@@ -13,8 +13,20 @@
   </a>
 </p>
 
-**Status:** Playable local MVP, collection & rewards v0.3.0 released with English and
-Spanish. Features, artwork, and save formats may change between updates.
+**Status:** Playable local MVP with collection & rewards, English/Spanish interface, and a
+v0.3.1 interface audit. Features, artwork, and save formats may change between updates.
+
+## What's new in v0.3.1
+
+- **Interface audit**: a full pass over readability, contrast, touch targets, and
+  responsive layout. Pixel-art labels now render at a legible size, secondary text meets
+  stronger contrast on dark backgrounds, and small-screen controls reach the 44 px
+  touch-target minimum.
+- **Mobile polish**: the viewport opts into `viewport-fit=cover` so controls respect iOS
+  safe areas, and interactive elements keep a tactile press without the browser's default
+  tap flash.
+- **No gameplay or save changes**: the save schema stays `v4`; existing saves are
+  unaffected.
 
 ## What's new in v0.3.0
 
