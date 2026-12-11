@@ -13,8 +13,21 @@
   </a>
 </p>
 
-**Status:** Playable local MVP with collection & rewards, English/Spanish interface, and a
-v0.3.1 interface audit. Features, artwork, and save formats may change between updates.
+**Status:** Playable local MVP with collection & rewards, English/Spanish interface, a
+v0.3.1 interface audit, and v0.4.0 statistics. Features, artwork, and save formats may
+change between updates.
+
+## What's new in v0.4.0
+
+- **Statistics screen**: a new screen from the menu shows per-difficulty records — games
+  completed, best moves and time, total moves, mismatches, and total time — plus the most
+  recent completed games.
+- **Richer records**: each difficulty now tracks total moves, mismatches, and total time
+  alongside the existing bests.
+- **Schema `v5`**: saves migrate automatically from `v1`–`v4`. Existing records, collection,
+  language, and an unfinished game are preserved; the new totals start counting from this
+  release.
+- **No new dependencies** and no gameplay changes.
 
 ## What's new in v0.3.1
 
@@ -68,7 +81,9 @@ backend is required.
 - Time-of-day backgrounds follow the local clock automatically; manual time choices are a
   temporary preview and reset when the game is reopened.
 - Move counter, elapsed timer, completion results, and personal records per board size.
-- Safe `localStorage` persistence with schema versioning, validation, and v1–v3 migration.
+- **Statistics (v0.4.0):** a dedicated screen with per-difficulty totals, bests, and the
+  most recent completed games.
+- Safe `localStorage` persistence with schema versioning, validation, and v1–v4 migration.
 - Continue an unfinished game after reloading the page.
 - Responsive layout for desktop, tablet, and mobile.
 - Cards stay focusable and announce their board position and state for assistive technology.
@@ -121,7 +136,7 @@ src/
   persistence/    # localStorage adapter, schema validation, records
   store/          # Solid signals/store, timers, personalization, session actions
   components/
-    screens/      # Menu, options, collection, and game screens
+    screens/      # Menu, options, collection, statistics, and game screens
     game/         # Board and card UI
   utils/          # Formatting and random-index helpers
   styles/         # Global pixel-art theme and responsive layout
@@ -159,12 +174,13 @@ Saved data lives under the `whisker-match:save` key in `localStorage`. It contai
 - the selected board size;
 - the selected card back and background pack;
 - **the selected interface language;**
-- per-board records (games won, best moves, best time);
+- per-board records (games completed, best moves and time, total moves, mismatches, total time);
 - **the cat collection: owned cards and Lost Pawprint balance;**
+- the most recent completed games (bounded history);
 - an optional unfinished game with its timer.
 
-Version 1, 2, and 3 saves are migrated in place to schema `v4`. Malformed or incompatible
-data is discarded and replaced with safe defaults. The temporary time-of-day preview is
+Version 1–4 saves are migrated in place to schema `v5`. Malformed or incompatible data is
+discarded and replaced with safe defaults. The temporary time-of-day preview is
 intentionally not saved.
 
 ## Deployment
