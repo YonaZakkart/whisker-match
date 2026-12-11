@@ -837,6 +837,166 @@ button {
   font-size: 1rem;
 }
 
+/* Statistics */
+.panel--stats {
+  width: min(100%, 760px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.9rem, 2.2vw, 1.25rem);
+}
+
+.stats__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.stats__header .pixel-button {
+  min-height: 2.75rem;
+  padding: 0.6rem 0.75rem;
+  font-size: clamp(0.5rem, 1.3vw, 0.58rem);
+}
+
+.stats__title {
+  margin: 0;
+  color: var(--accent-glow);
+  font-family: var(--font-display);
+  font-size: clamp(0.72rem, 2vw, 1rem);
+  line-height: 1.6;
+  text-align: center;
+  text-shadow: 0 2px 0 var(--wood-dark);
+  text-transform: uppercase;
+}
+
+.stats__intro {
+  margin: -0.35rem 0 0;
+  color: rgba(255, 243, 214, 0.85);
+  text-align: center;
+}
+
+.stats-section {
+  padding: clamp(0.75rem, 2vw, 1.1rem);
+  border: 2px solid rgba(74, 44, 22, 0.85);
+  border-radius: 8px;
+  background: rgba(15, 9, 5, 0.3);
+}
+
+.stats-section__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.7rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px dashed rgba(184, 122, 62, 0.42);
+}
+
+.stats-section__header h2 {
+  margin: 0;
+  color: var(--accent-glow);
+  font-family: var(--font-display);
+  font-size: clamp(0.55rem, 1.5vw, 0.66rem);
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.stats-section__header span {
+  color: rgba(255, 243, 214, 0.8);
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.stats-section__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.stats-section__grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 4px;
+  background: rgba(255, 243, 214, 0.045);
+}
+
+.stats-section__grid dt {
+  color: rgba(255, 243, 214, 0.8);
+  font-size: 0.9rem;
+}
+
+.stats-section__grid dd {
+  margin: 0;
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: clamp(0.64rem, 1.7vw, 0.82rem);
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-recent {
+  padding: clamp(0.75rem, 2vw, 1.1rem);
+  border: 2px solid rgba(74, 44, 22, 0.85);
+  border-radius: 8px;
+  background: rgba(15, 9, 5, 0.3);
+}
+
+.stats-recent h2 {
+  margin: 0 0 0.6rem;
+  color: var(--accent-glow);
+  font-family: var(--font-display);
+  font-size: clamp(0.55rem, 1.5vw, 0.66rem);
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.stats-recent__empty {
+  margin: 0;
+  color: rgba(255, 243, 214, 0.8);
+  font-size: 0.95rem;
+}
+
+.stats-recent__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-recent__item {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 4px;
+  background: rgba(255, 243, 214, 0.045);
+  font-size: 0.95rem;
+}
+
+.stats-recent__difficulty {
+  color: var(--accent-glow);
+  font-family: var(--font-display);
+  font-size: clamp(0.48rem, 1.3vw, 0.56rem);
+  text-transform: uppercase;
+}
+
+.stats-recent__moves {
+  color: var(--cream);
+  white-space: nowrap;
+}
+
+.stats-recent__time {
+  color: rgba(255, 243, 214, 0.8);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 /* Game top bar + HUD */
 .game__topbar {
   display: flex;
@@ -1303,13 +1463,15 @@ button {
 
   .game__topbar,
   .options__header,
-  .collection__header {
+  .collection__header,
+  .stats__header {
     flex-wrap: wrap;
   }
 
   .game__title,
   .options__title,
-  .collection__title {
+  .collection__title,
+  .stats__title {
     order: -1;
     flex-basis: 100%;
   }
@@ -1333,6 +1495,12 @@ button {
     flex-direction: column;
     gap: 0.15rem;
   }
+
+  .stats-section__header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
 }
 
 @media (max-width: 480px) {
@@ -1349,6 +1517,10 @@ button {
   .option-grid--packs,
   .time-grid {
     grid-template-columns: 1fr;
+  }
+
+  .stats-section__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .collection__grid {
@@ -1399,6 +1571,21 @@ button {
     flex-direction: row;
     align-items: baseline;
     justify-content: space-between;
+  }
+
+  .stats-section__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-section__grid > div {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .stats-recent__item {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
   }
 
   .collection__grid {

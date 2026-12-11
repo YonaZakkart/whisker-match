@@ -2,6 +2,7 @@ import { CollectionScreen } from "@/components/screens/CollectionScreen";
 import { GameScreen } from "@/components/screens/GameScreen";
 import { MenuScreen } from "@/components/screens/MenuScreen";
 import { OptionsScreen } from "@/components/screens/OptionsScreen";
+import { StatisticsScreen } from "@/components/screens/StatisticsScreen";
 import { gameStore } from "@/store/gameStore";
 import type { Component } from "solid-js";
 import { Match, Switch, createEffect, onCleanup, onMount } from "solid-js";
@@ -40,6 +41,9 @@ export const App: Component = () => {
         </Match>
         <Match when={gameStore.screen() === "collection"}>
           <CollectionScreen />
+        </Match>
+        <Match when={gameStore.screen() === "stats"}>
+          <StatisticsScreen />
         </Match>
       </Switch>
     </main>

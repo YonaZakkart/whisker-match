@@ -1,5 +1,6 @@
 import { createInitialState, reduce } from "@/game";
 import { beforeEach, describe, expect, it } from "vitest";
+import { MAX_HISTORY } from "./stats";
 import { STORAGE_KEY, createDefaultData, loadData, saveData } from "./storage";
 import { type PersistedData, STORAGE_VERSION } from "./types";
 
@@ -34,25 +35,62 @@ describe("local persistence", () => {
       gamesPlayed: 0,
       bestMoves: null,
       bestTimeMs: null,
+      totalMoves: 0,
+      totalMismatches: 0,
+      totalTimeMs: 0,
     });
     expect(data.stats.marathon).toEqual({
       gamesPlayed: 0,
       bestMoves: null,
       bestTimeMs: null,
+      totalMoves: 0,
+      totalMismatches: 0,
+      totalTimeMs: 0,
     });
+    expect(data.history).toEqual([]);
   });
 
-  it("round-trips settings, stats, and an active game", () => {
+  it("round-trips settings, stats, history, and an active game", () => {
     const base = createDefaultData("relaxed");
     const state = createInitialState(3, ["1", "2", "3"]);
     const data: PersistedData = {
       ...base,
       settings: { ...base.settings, cardBackId: "midnight" },
       stats: {
-        relaxed: { gamesPlayed: 3, bestMoves: 8, bestTimeMs: 21_000 },
-        classic: { gamesPlayed: 1, bestMoves: 4, bestTimeMs: 9_500 },
-        marathon: { gamesPlayed: 2, bestMoves: 16, bestTimeMs: 64_000 },
+        relaxed: {
+          gamesPlayed: 3,
+          bestMoves: 8,
+          bestTimeMs: 21_000,
+          totalMoves: 30,
+          totalMismatches: 12,
+          totalTimeMs: 90_000,
+        },
+        classic: {
+          gamesPlayed: 1,
+          bestMoves: 4,
+          bestTimeMs: 9_500,
+          totalMoves: 4,
+          totalMismatches: 0,
+          totalTimeMs: 9_500,
+        },
+        marathon: {
+          gamesPlayed: 2,
+          bestMoves: 16,
+          bestTimeMs: 64_000,
+          totalMoves: 34,
+          totalMismatches: 18,
+          totalTimeMs: 140_000,
+        },
       },
+      history: [
+        {
+          difficulty: "relaxed",
+          moves: 3,
+          mismatches: 0,
+          timeMs: 21_000,
+          completedAt: 1_700_000_000_000,
+        },
+      ],
       collection: { ownedPairIds: ["1", "3"], pawprints: 7 },
       activeGame: {
         difficulty: "relaxed",
@@ -122,6 +160,80 @@ describe("local persistence", () => {
     expect(data.settings.language).toBe("en");
     expect(data.settings.cardBackId).toBe("midnight");
     expect(data.collection).toEqual({ ownedPairIds: ["1"], pawprints: 2 });
+  });
+
+  it("migrates a version 4 save to v5 preserving language and records", () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 4,
+        settings: {
+          difficulty: "classic",
+          cardBackId: "midnight",
+          backgroundPackId: "whisker-den",
+          language: "es",
+        },
+        stats: {
+          relaxed: { gamesPlayed: 2, bestMoves: 10, bestTimeMs: 30_000 },
+          classic: { gamesPlayed: 0, bestMoves: null, bestTimeMs: null },
+          marathon: { gamesPlayed: 1, bestMoves: 16, bestTimeMs: 60_000 },
+        },
+        collection: { ownedPairIds: ["1"], pawprints: 2 },
+        activeGame: null,
+      }),
+    );
+
+    const data = loadData();
+
+    expect(data.version).toBe(5);
+    expect(data.settings.language).toBe("es");
+    expect(data.stats.relaxed).toEqual({
+      gamesPlayed: 2,
+      bestMoves: 10,
+      bestTimeMs: 30_000,
+      totalMoves: 0,
+      totalMismatches: 0,
+      totalTimeMs: 0,
+    });
+    expect(data.stats.marathon.bestMoves).toBe(16);
+    expect(data.history).toEqual([]);
+    expect(data.collection).toEqual({ ownedPairIds: ["1"], pawprints: 2 });
+  });
+
+  it("skips invalid history entries", () => {
+    const valid = { difficulty: "relaxed", moves: 3, mismatches: 0, timeMs: 1000, completedAt: 1 };
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        ...createDefaultData(),
+        history: [
+          valid,
+          { ...valid, difficulty: "bogus" },
+          { ...valid, moves: 0 },
+          { ...valid, mismatches: -1 },
+          { difficulty: "classic", moves: 6, mismatches: 2, timeMs: 2000 },
+        ],
+      }),
+    );
+
+    const data = loadData();
+
+    expect(data.history).toHaveLength(2);
+    expect(data.history[0]).toMatchObject({ difficulty: "relaxed", moves: 3 });
+    expect(data.history[1]).toMatchObject({ difficulty: "classic", moves: 6, completedAt: 0 });
+  });
+
+  it("caps the stored history at MAX_HISTORY", () => {
+    const many = Array.from({ length: MAX_HISTORY + 5 }, (_, index) => ({
+      difficulty: "relaxed",
+      moves: index + 1,
+      mismatches: 0,
+      timeMs: 1000,
+      completedAt: index,
+    }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...createDefaultData(), history: many }));
+
+    expect(loadData().history).toHaveLength(MAX_HISTORY);
   });
 
   it("migrates version 1 saves without losing records", () => {
@@ -361,6 +473,9 @@ describe("local persistence", () => {
       gamesPlayed: 0,
       bestMoves: null,
       bestTimeMs: null,
+      totalMoves: 0,
+      totalMismatches: 0,
+      totalTimeMs: 0,
     });
   });
 

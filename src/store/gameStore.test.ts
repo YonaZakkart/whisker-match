@@ -117,6 +117,10 @@ describe("game store session flow", () => {
 
     expect(store.game.phase).toBe("completed");
     expect(store.stats.relaxed.gamesPlayed).toBe(1);
+    expect(store.stats.relaxed.totalMoves).toBe(3);
+    expect(store.stats.relaxed.totalMismatches).toBe(0);
+    expect(store.history()).toHaveLength(1);
+    expect(store.history()[0]).toMatchObject({ difficulty: "relaxed", moves: 3, mismatches: 0 });
     expect(store.lastResult()?.moves).toBe(3);
     expect(store.lastResult()?.isBestMoves).toBe(true);
     expect(store.lastResult()?.isBestTime).toBe(true);
@@ -127,6 +131,7 @@ describe("game store session flow", () => {
     expect(saved.stats.relaxed.gamesPlayed).toBe(1);
     expect(saved.stats.relaxed.bestMoves).toBe(3);
     expect(saved.stats.relaxed.bestTimeMs).not.toBeNull();
+    expect(saved.history).toHaveLength(1);
   });
 
   it("does not resume a resolving game — mismatches are not persisted", async () => {
@@ -191,7 +196,7 @@ describe("game store session flow", () => {
     expect(document.documentElement.lang).toBe("es");
 
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-    expect(saved.version).toBe(4);
+    expect(saved.version).toBe(5);
     expect(saved.settings.language).toBe("es");
 
     vi.resetModules();
@@ -362,6 +367,14 @@ describe("game store session flow", () => {
 
     expect(store.exchangePawprints()).toBeNull();
     expect(store.collection()).toEqual({ ownedPairIds: CATALOG_IDS, pawprints: 3 });
+  });
+
+  it("opens the stats screen and returns to the menu", async () => {
+    const store = await loadStore();
+    store.goToStats();
+    expect(store.screen()).toBe("stats");
+    store.goToMenu();
+    expect(store.screen()).toBe("menu");
   });
 
   it("opens the collection screen and clears the exchange result on exit", async () => {

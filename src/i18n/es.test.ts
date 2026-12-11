@@ -39,4 +39,9 @@ describe("Spanish catalog", () => {
       "Te faltan 3 Huellas perdidas para canjear.",
     );
   });
+
+  it("pluralizes Spanish game move counts", () => {
+    expect(translate("es", "stats.gameMoves", { count: 1 })).toBe("1 movimiento");
+    expect(translate("es", "stats.gameMoves", { count: 3 })).toBe("3 movimientos");
+  });
 });
