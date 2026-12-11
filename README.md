@@ -14,8 +14,20 @@
 </p>
 
 **Status:** Playable local MVP with collection & rewards, English/Spanish interface, a
-v0.3.1 interface audit, and v0.4.0 statistics. Features, artwork, and save formats may
-change between updates.
+v0.3.1 interface audit, v0.4.0 statistics, and v0.5.0 achievements. Features, artwork, and
+save formats may change between updates.
+
+## What's new in v0.5.0
+
+- **Achievements**: twelve local achievements with verifiable conditions and pawprint
+  rewards. Unlock them by clearing boards, collecting cats, and exchanging pawprints.
+- **Achievements screen**: a new screen from the menu shows every achievement with its
+  reward, progress, and locked/unlocked state.
+- **Unlock toast**: a discreet, accessible notification appears when an achievement unlocks,
+  without blocking play.
+- **Schema `v6`**: saves migrate automatically from `v1`–`v5`. Achievements already satisfied
+  by a saved game unlock on load.
+- **No new dependencies** and no gameplay changes.
 
 ## What's new in v0.4.0
 
@@ -83,7 +95,9 @@ backend is required.
 - Move counter, elapsed timer, completion results, and personal records per board size.
 - **Statistics (v0.4.0):** a dedicated screen with per-difficulty totals, bests, and the
   most recent completed games.
-- Safe `localStorage` persistence with schema versioning, validation, and v1–v4 migration.
+- **Achievements (v0.5.0):** twelve local achievements with pawprint rewards, a dedicated
+  screen, and a discreet unlock notification.
+- Safe `localStorage` persistence with schema versioning, validation, and v1–v5 migration.
 - Continue an unfinished game after reloading the page.
 - Responsive layout for desktop, tablet, and mobile.
 - Cards stay focusable and announce their board position and state for assistive technology.
@@ -132,6 +146,7 @@ src/
   content/        # Card, card-back, and background catalogs
   game/           # Pure game logic, board sizes, and rules
   collection/     # Pure collection rules: rewards, duplicates, and exchange
+  achievements/   # Pure achievement catalog, conditions, and rewards
   i18n/           # English/Spanish catalogs and translation helpers
   persistence/    # localStorage adapter, schema validation, records
   store/          # Solid signals/store, timers, personalization, session actions
@@ -177,9 +192,10 @@ Saved data lives under the `whisker-match:save` key in `localStorage`. It contai
 - per-board records (games completed, best moves and time, total moves, mismatches, total time);
 - **the cat collection: owned cards and Lost Pawprint balance;**
 - the most recent completed games (bounded history);
+- **unlocked achievements and the exchange counter;**
 - an optional unfinished game with its timer.
 
-Version 1–4 saves are migrated in place to schema `v5`. Malformed or incompatible data is
+Version 1–5 saves are migrated in place to schema `v6`. Malformed or incompatible data is
 discarded and replaced with safe defaults. The temporary time-of-day preview is
 intentionally not saved.
 

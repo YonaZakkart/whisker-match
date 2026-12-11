@@ -2,6 +2,7 @@ export type { CollectionState, RewardEvent, RewardKind, RewardSource } from "./t
 
 export {
   EXCHANGE_COST,
+  addPawprints,
   canExchange,
   createEmptyCollection,
   exchange,

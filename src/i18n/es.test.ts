@@ -44,4 +44,11 @@ describe("Spanish catalog", () => {
     expect(translate("es", "stats.gameMoves", { count: 1 })).toBe("1 movimiento");
     expect(translate("es", "stats.gameMoves", { count: 3 })).toBe("3 movimientos");
   });
+
+  it("pluralizes Spanish achievement messages", () => {
+    expect(translate("es", "achievements.toast", { count: 1 })).toBe("¡Logro desbloqueado!");
+    expect(translate("es", "achievements.toast", { count: 3 })).toBe("¡3 logros desbloqueados!");
+    expect(translate("es", "achievements.reward", { count: 1 })).toBe("+1 huella");
+    expect(translate("es", "achievements.reward", { count: 2 })).toBe("+2 huellas");
+  });
 });

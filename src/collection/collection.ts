@@ -8,6 +8,14 @@ export function createEmptyCollection(): CollectionState {
   return { ownedPairIds: [], pawprints: 0 };
 }
 
+/** Adds Lost Pawprints without touching the owned cards. */
+export function addPawprints(collection: CollectionState, amount: number): CollectionState {
+  const safeAmount = Math.max(0, Math.floor(amount));
+  if (safeAmount === 0) return collection;
+
+  return { ...collection, pawprints: collection.pawprints + safeAmount };
+}
+
 /**
  * The collection is complete when every catalog card is owned. Unknown ids are
  * preserved but never count toward completion.

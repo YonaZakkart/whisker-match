@@ -1,3 +1,10 @@
+import {
+  type AchievementContext,
+  type AchievementId,
+  type AchievementProgress,
+  applyAchievements,
+  getAchievement,
+} from "@/achievements";
 import { type CollectionState, type RewardEvent, exchange, rollReward } from "@/collection";
 import {
   type BackgroundPackId,
@@ -35,6 +42,8 @@ import {
 import { recordCompletedGame } from "@/persistence/stats";
 import { loadData, saveData } from "@/persistence/storage";
 import {
+  type AchievementCounters,
+  type AchievementState,
   type CompletedGame,
   type PersistedData,
   type PersistedGame,
@@ -43,7 +52,7 @@ import {
 import { createSignal } from "solid-js";
 import { createStore, reconcile, unwrap } from "solid-js/store";
 
-export type Screen = "menu" | "game" | "options" | "collection" | "stats";
+export type Screen = "menu" | "game" | "options" | "collection" | "stats" | "achievements";
 
 export interface GameResult {
   difficulty: DifficultyId;
@@ -75,6 +84,9 @@ const [language, setLanguage] = createSignal<Language>(loaded.settings.language)
 const [stats, setStats] = createStore(loaded.stats);
 const [history, setHistory] = createSignal<CompletedGame[]>(loaded.history);
 const [collection, setCollection] = createSignal<CollectionState>(loaded.collection);
+const [achievements, setAchievements] = createSignal<AchievementState>(loaded.achievements);
+const [counters, setCounters] = createSignal<AchievementCounters>(loaded.counters);
+const [lastUnlocked, setLastUnlocked] = createSignal<AchievementId[]>([]);
 const [lastReward, setLastReward] = createSignal<RewardEvent | null>(null);
 const [lastExchange, setLastExchange] = createSignal<RewardEvent | null>(null);
 const [savedGame, setSavedGame] = createSignal<PersistedGame | null>(initialActiveGame);
@@ -159,6 +171,32 @@ function clearResolveTimer() {
   resolveTimer = null;
 }
 
+function applyAchievementCheck(context: AchievementContext) {
+  const result = applyAchievements(context, achievements());
+  if (result.unlocked.length === 0) return;
+
+  setAchievements(result.state);
+  setCollection(result.collection);
+  setLastUnlocked(result.unlocked);
+}
+
+function clearLastUnlocked() {
+  setLastUnlocked([]);
+}
+
+function achievementProgress(id: AchievementId): AchievementProgress | null {
+  const achievement = getAchievement(id);
+  if (!achievement) return null;
+
+  return achievement.progress({
+    stats: unwrap(stats),
+    collection: collection(),
+    history: history(),
+    counters: counters(),
+    catalogPairIds: CATALOG_PAIR_IDS,
+  });
+}
+
 function buildData(activeGame: PersistedGame | null): PersistedData {
   return {
     version: STORAGE_VERSION,
@@ -171,6 +209,8 @@ function buildData(activeGame: PersistedGame | null): PersistedData {
     stats: unwrap(stats),
     history: history(),
     collection: collection(),
+    achievements: achievements(),
+    counters: counters(),
     activeGame,
   };
 }
@@ -234,6 +274,14 @@ function completeGame(finalState: GameState) {
     timeMs: finalElapsed,
     isBestMoves: record.isBestMoves,
     isBestTime: record.isBestTime,
+  });
+
+  applyAchievementCheck({
+    stats: unwrap(stats),
+    collection: collection(),
+    history: history(),
+    counters: counters(),
+    catalogPairIds: CATALOG_PAIR_IDS,
   });
 
   saveData(buildData(null));
@@ -319,6 +367,18 @@ function exchangePawprints(): RewardEvent | null {
 
   setCollection(reward.collection);
   setLastExchange(reward);
+
+  const nextCounters = { exchangesMade: counters().exchangesMade + 1 };
+  setCounters(nextCounters);
+
+  applyAchievementCheck({
+    stats: unwrap(stats),
+    collection: collection(),
+    history: history(),
+    counters: nextCounters,
+    catalogPairIds: CATALOG_PAIR_IDS,
+  });
+
   saveData(buildData(savedGame()));
 
   return reward;
@@ -352,6 +412,10 @@ function goToOptions() {
 
 function goToStats() {
   setScreen("stats");
+}
+
+function goToAchievements() {
+  setScreen("achievements");
 }
 
 function selectDifficulty(nextDifficulty: DifficultyId) {
@@ -403,6 +467,25 @@ if (typeof window !== "undefined") {
   });
 }
 
+// Unlock any achievement already satisfied by a loaded save (retroactive).
+const initialAchievement = applyAchievements(
+  {
+    stats: loaded.stats,
+    collection: loaded.collection,
+    history: loaded.history,
+    counters: loaded.counters,
+    catalogPairIds: CATALOG_PAIR_IDS,
+  },
+  loaded.achievements,
+);
+
+if (initialAchievement.unlocked.length > 0) {
+  setCollection(initialAchievement.collection);
+  setAchievements(initialAchievement.state);
+  setLastUnlocked(initialAchievement.unlocked);
+  saveData(buildData(savedGame()));
+}
+
 export const gameStore = {
   screen,
   difficulty,
@@ -412,6 +495,9 @@ export const gameStore = {
   stats,
   history,
   collection,
+  achievements,
+  lastUnlocked,
+  achievementProgress,
   lastReward,
   lastExchange,
   elapsedMs,
@@ -433,10 +519,12 @@ export const gameStore = {
   restartGame,
   exchangePawprints,
   clearLastExchange,
+  clearLastUnlocked,
   goToMenu,
   goToCollection,
   goToOptions,
   goToStats,
+  goToAchievements,
   selectDifficulty,
   selectCardBack,
   selectBackgroundPack,
