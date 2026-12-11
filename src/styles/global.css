@@ -1,7 +1,7 @@
 :root {
   color-scheme: dark;
   font-family: "VT323", "Courier New", Courier, monospace;
-  line-height: 1.35;
+  line-height: 1.4;
   font-weight: 400;
   color: #fff3d6;
   --ink: #2b1d12;
@@ -154,7 +154,7 @@ button {
   margin: 0;
   color: var(--accent-glow);
   font-family: var(--font-display);
-  font-size: clamp(0.45rem, 1.35vw, 0.62rem);
+  font-size: clamp(0.5rem, 1.4vw, 0.62rem);
   letter-spacing: 0.1em;
   line-height: 1.7;
   text-transform: uppercase;
@@ -181,7 +181,7 @@ button {
 .brand__tagline {
   max-width: 44ch;
   margin: 0 auto;
-  color: rgba(255, 243, 214, 0.82);
+  color: rgba(255, 243, 214, 0.9);
   font-size: clamp(1.05rem, 2.3vw, 1.3rem);
 }
 
@@ -318,13 +318,13 @@ button {
 
 .difficulty__label {
   font-family: var(--font-display);
-  font-size: clamp(0.48rem, 1.3vw, 0.6rem);
+  font-size: clamp(0.55rem, 1.5vw, 0.68rem);
   line-height: 1.6;
   text-transform: uppercase;
 }
 
 .difficulty__meta {
-  color: rgba(255, 243, 214, 0.68);
+  color: rgba(255, 243, 214, 0.85);
   font-size: 1rem;
 }
 
@@ -350,13 +350,13 @@ button {
   margin: 0;
   color: var(--accent-glow);
   font-family: var(--font-display);
-  font-size: clamp(0.5rem, 1.35vw, 0.62rem);
+  font-size: clamp(0.55rem, 1.5vw, 0.66rem);
   line-height: 1.6;
   text-transform: uppercase;
 }
 
 .stats-card__header span {
-  color: rgba(255, 243, 214, 0.62);
+  color: rgba(255, 243, 214, 0.8);
   font-size: 0.95rem;
   white-space: nowrap;
 }
@@ -378,7 +378,7 @@ button {
 }
 
 .stats-grid dt {
-  color: rgba(255, 243, 214, 0.62);
+  color: rgba(255, 243, 214, 0.8);
   font-size: 0.9rem;
 }
 
@@ -403,7 +403,7 @@ button {
   color: var(--accent-glow);
   cursor: pointer;
   font-family: var(--font-display);
-  font-size: clamp(0.46rem, 1.25vw, 0.56rem);
+  font-size: clamp(0.55rem, 1.5vw, 0.66rem);
   line-height: 1.8;
   text-transform: uppercase;
 }
@@ -416,7 +416,7 @@ button {
 .how-to ul {
   margin: 0.55rem 0 0.15rem;
   padding-left: 1.2rem;
-  color: rgba(255, 243, 214, 0.75);
+  color: rgba(255, 243, 214, 0.85);
   font-size: 1.02rem;
 }
 
@@ -426,7 +426,7 @@ button {
 
 .menu__note {
   margin: 0;
-  color: rgba(255, 243, 214, 0.55);
+  color: rgba(255, 243, 214, 0.8);
   font-size: 0.95rem;
 }
 
@@ -461,7 +461,7 @@ button {
 .options__intro,
 .collection__intro {
   margin: -0.35rem 0 0;
-  color: rgba(255, 243, 214, 0.7);
+  color: rgba(255, 243, 214, 0.85);
   text-align: center;
 }
 
@@ -482,7 +482,7 @@ button {
 
 .options__eyebrow {
   margin: 0;
-  color: rgba(255, 207, 122, 0.7);
+  color: rgba(255, 207, 122, 0.9);
   font-size: 0.9rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -593,7 +593,7 @@ button {
   overflow: hidden;
   color: var(--cream);
   font-family: var(--font-display);
-  font-size: clamp(0.46rem, 1.2vw, 0.56rem);
+  font-size: clamp(0.55rem, 1.4vw, 0.64rem);
   line-height: 1.6;
   text-overflow: ellipsis;
   text-transform: uppercase;
@@ -602,7 +602,7 @@ button {
 
 .option-tile__meta {
   overflow: hidden;
-  color: rgba(255, 243, 214, 0.62);
+  color: rgba(255, 243, 214, 0.8);
   font-size: 0.92rem;
   line-height: 1.25;
 }
@@ -610,7 +610,7 @@ button {
 .options__hint,
 .options__help {
   margin: 0.65rem 0 0;
-  color: rgba(255, 243, 214, 0.6);
+  color: rgba(255, 243, 214, 0.8);
   font-size: 0.95rem;
 }
 
@@ -618,7 +618,7 @@ button {
   margin: 1.15rem 0 0;
   color: var(--accent-glow);
   font-family: var(--font-display);
-  font-size: clamp(0.52rem, 1.35vw, 0.64rem);
+  font-size: clamp(0.58rem, 1.5vw, 0.7rem);
   line-height: 1.7;
   text-transform: uppercase;
 }
@@ -658,13 +658,13 @@ button {
 
 .time-card__label {
   font-family: var(--font-display);
-  font-size: clamp(0.46rem, 1.2vw, 0.56rem);
+  font-size: clamp(0.55rem, 1.4vw, 0.64rem);
   line-height: 1.6;
   text-transform: uppercase;
 }
 
 .time-card__meta {
-  color: rgba(255, 243, 214, 0.62);
+  color: rgba(255, 243, 214, 0.8);
   font-size: 0.92rem;
 }
 
@@ -687,9 +687,9 @@ button {
 }
 
 .collection__summary-label {
-  color: rgba(255, 243, 214, 0.66);
+  color: rgba(255, 243, 214, 0.82);
   font-family: var(--font-display);
-  font-size: clamp(0.4rem, 1.1vw, 0.5rem);
+  font-size: clamp(0.52rem, 1.4vw, 0.62rem);
   line-height: 1.7;
   text-transform: uppercase;
 }
@@ -781,7 +781,7 @@ button {
   margin: 0;
   color: var(--cream);
   font-family: var(--font-display);
-  font-size: clamp(0.38rem, 1vw, 0.48rem);
+  font-size: clamp(0.5rem, 1.3vw, 0.58rem);
   line-height: 1.6;
   text-transform: uppercase;
 }
@@ -815,7 +815,7 @@ button {
   margin: 0;
   color: var(--accent-glow);
   font-family: var(--font-display);
-  font-size: clamp(0.52rem, 1.35vw, 0.64rem);
+  font-size: clamp(0.58rem, 1.5vw, 0.7rem);
   line-height: 1.7;
   text-transform: uppercase;
 }
@@ -878,9 +878,9 @@ button {
 }
 
 .hud__label {
-  color: rgba(255, 243, 214, 0.6);
+  color: rgba(255, 243, 214, 0.82);
   font-family: var(--font-display);
-  font-size: clamp(0.4rem, 1.1vw, 0.5rem);
+  font-size: clamp(0.5rem, 1.4vw, 0.6rem);
   line-height: 1.8;
   text-transform: uppercase;
 }
@@ -1099,7 +1099,7 @@ button {
   margin: 0;
   color: var(--accent-strong);
   font-family: var(--font-display);
-  font-size: clamp(0.46rem, 1.3vw, 0.58rem);
+  font-size: clamp(0.55rem, 1.5vw, 0.66rem);
   line-height: 1.8;
   text-transform: uppercase;
 }
@@ -1125,7 +1125,7 @@ button {
   border-radius: 3px;
   background: var(--accent);
   font-family: var(--font-display);
-  font-size: clamp(0.45rem, 1.25vw, 0.55rem);
+  font-size: clamp(0.55rem, 1.4vw, 0.64rem);
   line-height: 1.7;
   text-transform: uppercase;
 }
@@ -1195,7 +1195,7 @@ button {
 .game__status {
   min-height: 1.55em;
   margin: 0.85rem 0 0;
-  color: rgba(255, 243, 214, 0.75);
+  color: rgba(255, 243, 214, 0.85);
   font-size: 1.05rem;
   text-align: center;
 }
@@ -1359,11 +1359,11 @@ button {
   }
 
   .hud__label {
-    font-size: 0.38rem;
+    font-size: 0.5rem;
   }
 
   .hud__item strong {
-    font-size: 0.54rem;
+    font-size: 0.62rem;
   }
 }
 
