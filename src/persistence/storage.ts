@@ -1,3 +1,4 @@
+import { isAchievementId } from "@/achievements/ids";
 import { type CollectionState, createEmptyCollection } from "@/collection";
 import {
   DEFAULT_BACKGROUND_PACK_ID,
@@ -17,6 +18,8 @@ import {
 import { DEFAULT_LANGUAGE, type Language, isLanguage } from "@/i18n";
 import { MAX_HISTORY, createEmptyStats } from "./stats";
 import {
+  type AchievementCounters,
+  type AchievementState,
   type CompletedGame,
   type DifficultyStats,
   type PersistedData,
@@ -49,6 +52,8 @@ export function createDefaultData(
     stats,
     history: [],
     collection: createEmptyCollection(),
+    achievements: { unlockedIds: [] },
+    counters: { exchangesMade: 0 },
     activeGame: null,
   };
 }
@@ -113,6 +118,7 @@ function parsePersistedData(value: unknown, defaultLanguage: Language): Persiste
       value.version !== 2 &&
       value.version !== 3 &&
       value.version !== 4 &&
+      value.version !== 5 &&
       value.version !== STORAGE_VERSION)
   ) {
     return null;
@@ -121,7 +127,8 @@ function parsePersistedData(value: unknown, defaultLanguage: Language): Persiste
   const defaults = createDefaultData("classic", defaultLanguage);
   const settings = isRecord(value.settings) ? value.settings : {};
   // v1-v3 did not store a language; only v4+ preserves a valid preference.
-  const languageAware = value.version === 4 || value.version === STORAGE_VERSION;
+  const languageAware =
+    value.version === 4 || value.version === 5 || value.version === STORAGE_VERSION;
 
   return {
     version: STORAGE_VERSION,
@@ -142,6 +149,8 @@ function parsePersistedData(value: unknown, defaultLanguage: Language): Persiste
     stats: parseStats(value.stats, defaults.stats),
     history: parseHistory(value.history),
     collection: parseCollection(value.collection),
+    achievements: parseAchievements(value.achievements),
+    counters: parseCounters(value.counters),
     activeGame: parseActiveGame(value.activeGame),
   };
 }
@@ -261,6 +270,34 @@ function parseHistory(value: unknown): CompletedGame[] {
   }
 
   return history;
+}
+
+function parseAchievements(value: unknown): AchievementState {
+  if (!isRecord(value) || !Array.isArray(value.unlockedIds)) {
+    return { unlockedIds: [] };
+  }
+
+  const unlockedIds: AchievementState["unlockedIds"] = [];
+  const seen = new Set<string>();
+
+  for (const id of value.unlockedIds) {
+    if (!isAchievementId(id) || seen.has(id)) continue;
+
+    seen.add(id);
+    unlockedIds.push(id);
+  }
+
+  return { unlockedIds };
+}
+
+function parseCounters(value: unknown): AchievementCounters {
+  if (!isRecord(value)) {
+    return { exchangesMade: 0 };
+  }
+
+  return {
+    exchangesMade: isNonNegativeInteger(value.exchangesMade) ? value.exchangesMade : 0,
+  };
 }
 
 function parseActiveGame(value: unknown): PersistedGame | null {
