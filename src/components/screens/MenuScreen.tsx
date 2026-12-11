@@ -88,6 +88,14 @@ export const MenuScreen: Component = () => {
         <button
           class="pixel-button pixel-button--ghost pixel-button--wide"
           type="button"
+          onClick={() => gameStore.goToAchievements()}
+        >
+          {gameStore.t("menu.achievements")}
+        </button>
+
+        <button
+          class="pixel-button pixel-button--ghost pixel-button--wide"
+          type="button"
           onClick={() => gameStore.goToOptions()}
         >
           {gameStore.t("menu.options")}

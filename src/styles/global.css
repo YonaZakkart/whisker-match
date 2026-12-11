@@ -997,6 +997,178 @@ button {
   white-space: nowrap;
 }
 
+/* Achievements */
+.panel--achievements {
+  width: min(100%, 760px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.9rem, 2.2vw, 1.25rem);
+}
+
+.achievements__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.achievements__header .pixel-button {
+  min-height: 2.75rem;
+  padding: 0.6rem 0.75rem;
+  font-size: clamp(0.5rem, 1.3vw, 0.58rem);
+}
+
+.achievements__title {
+  margin: 0;
+  color: var(--accent-glow);
+  font-family: var(--font-display);
+  font-size: clamp(0.72rem, 2vw, 1rem);
+  line-height: 1.6;
+  text-align: center;
+  text-shadow: 0 2px 0 var(--wood-dark);
+  text-transform: uppercase;
+}
+
+.achievements__intro {
+  margin: -0.35rem 0 0;
+  color: rgba(255, 243, 214, 0.85);
+  text-align: center;
+}
+
+.achievements__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.achievement {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border: 2px solid rgba(184, 122, 62, 0.4);
+  border-radius: 6px;
+  background: rgba(15, 9, 5, 0.28);
+}
+
+.achievement--unlocked {
+  border-color: rgba(120, 185, 106, 0.55);
+  background: rgba(120, 185, 106, 0.08);
+}
+
+.achievement__badge {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 2px solid var(--wood-dark);
+  border-radius: 4px;
+  background: rgba(255, 243, 214, 0.08);
+  color: rgba(255, 243, 214, 0.7);
+  font-family: var(--font-display);
+  font-size: clamp(0.7rem, 1.8vw, 0.9rem);
+  line-height: 1;
+}
+
+.achievement--unlocked .achievement__badge {
+  background: rgba(120, 185, 106, 0.25);
+  color: #a8e09b;
+}
+
+.achievement__body {
+  min-width: 0;
+}
+
+.achievement__name {
+  margin: 0;
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: clamp(0.55rem, 1.5vw, 0.66rem);
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.achievement__desc {
+  margin: 0.15rem 0 0;
+  color: rgba(255, 243, 214, 0.82);
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.achievement__progress {
+  margin: 0.25rem 0 0;
+  color: rgba(255, 207, 122, 0.9);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.achievement__state {
+  margin: 0.2rem 0 0;
+  color: rgba(255, 243, 214, 0.7);
+  font-family: var(--font-display);
+  font-size: clamp(0.45rem, 1.2vw, 0.54rem);
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.achievement--unlocked .achievement__state {
+  color: #a8e09b;
+}
+
+.achievement-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 20;
+  width: min(92vw, 420px);
+  padding: 0.7rem 0.9rem;
+  border: 3px solid var(--wood-dark);
+  border-radius: 6px;
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 6px 0 var(--wood-dark), 0 14px 24px rgba(0, 0, 0, 0.4);
+  transform: translateX(-50%);
+  animation: toast-in 0.25s ease both;
+}
+
+.achievement-toast__title {
+  margin: 0;
+  color: var(--accent-strong);
+  font-family: var(--font-display);
+  font-size: clamp(0.5rem, 1.4vw, 0.62rem);
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.achievement-toast__list {
+  margin: 0.35rem 0 0;
+  padding-left: 1rem;
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .achievement-toast {
+    animation: none;
+  }
+}
+
 /* Game top bar + HUD */
 .game__topbar {
   display: flex;
@@ -1464,14 +1636,16 @@ button {
   .game__topbar,
   .options__header,
   .collection__header,
-  .stats__header {
+  .stats__header,
+  .achievements__header {
     flex-wrap: wrap;
   }
 
   .game__title,
   .options__title,
   .collection__title,
-  .stats__title {
+  .stats__title,
+  .achievements__title {
     order: -1;
     flex-basis: 100%;
   }

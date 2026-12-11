@@ -409,6 +409,14 @@ describe("game store session flow", () => {
     expect(store.screen()).toBe("menu");
   });
 
+  it("opens the achievements screen and returns to the menu", async () => {
+    const store = await loadStore();
+    store.goToAchievements();
+    expect(store.screen()).toBe("achievements");
+    store.goToMenu();
+    expect(store.screen()).toBe("menu");
+  });
+
   it("opens the collection screen and clears the exchange result on exit", async () => {
     seedCollection({ ownedPairIds: ["1"], pawprints: 3 });
 
