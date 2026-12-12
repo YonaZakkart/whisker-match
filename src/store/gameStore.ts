@@ -27,11 +27,13 @@ import {
   type GameLevelId,
   type GameModeId,
   type GameState,
+  type LossReason,
   MISMATCH_DELAY_MS,
   QUANTITIES,
   QUANTITY_IDS,
   type QuantityId,
   createInitialState,
+  getModeRules,
   getPairIdsForQuantity,
   isGameLevelId,
   isGameModeId,
@@ -76,6 +78,7 @@ export interface GameResult {
   mode: GameModeId;
   level: GameLevelId;
   outcome: "win" | "loss";
+  lossReason: LossReason | null;
   moves: number;
   timeMs: number;
   isBestMoves: boolean;
@@ -133,9 +136,14 @@ let timerId: number | null = null;
 let timerBase = 0;
 let timerStartedAt = 0;
 let resolveTimer: number | null = null;
+let moveTimer: number | null = null;
 
 function currentQuantityConfig() {
   return QUANTITIES[quantity()];
+}
+
+function modeRules() {
+  return getModeRules(mode(), level(), game.totalPairs);
 }
 
 function t(key: TranslateKey, params?: TranslationParams): string {
@@ -178,7 +186,16 @@ function startTimer() {
   timerBase = elapsedMs();
   timerStartedAt = Date.now();
   timerId = window.setInterval(() => {
-    setElapsedMs(timerBase + Date.now() - timerStartedAt);
+    const elapsed = timerBase + Date.now() - timerStartedAt;
+    setElapsedMs(elapsed);
+
+    const limit = modeRules().timeLimitMs;
+    if (limit !== null && elapsed >= limit && screen() === "game") {
+      const current = unwrap(game);
+      if (current.phase !== "completed" && current.phase !== "lost") {
+        loseGame("time", current);
+      }
+    }
   }, 250);
 }
 
@@ -195,6 +212,30 @@ function clearResolveTimer() {
 
   window.clearTimeout(resolveTimer);
   resolveTimer = null;
+}
+
+function clearMoveTimer() {
+  if (moveTimer === null) return;
+
+  window.clearTimeout(moveTimer);
+  moveTimer = null;
+}
+
+function startMoveTimer() {
+  clearMoveTimer();
+
+  const limit = modeRules().moveTimeLimitMs;
+  if (limit === null) return;
+
+  moveTimer = window.setTimeout(() => {
+    moveTimer = null;
+    if (screen() !== "game") return;
+
+    const current = unwrap(game);
+    if (current.phase === "completed" || current.phase === "lost") return;
+
+    loseGame("move-time", current);
+  }, limit);
 }
 
 function applyAchievementCheck(context: AchievementContext) {
@@ -317,6 +358,7 @@ function scheduleMismatchResolution() {
 
 function completeGame(finalState: GameState) {
   clearResolveTimer();
+  clearMoveTimer();
   stopTimer();
 
   const finalElapsed = elapsedMs();
@@ -339,11 +381,72 @@ function completeGame(finalState: GameState) {
     mode: mode(),
     level: level(),
     outcome: "win",
+    lossReason: null,
     moves: finalState.moves,
     timeMs: finalElapsed,
     isBestMoves: record.isBestMoves,
     isBestTime: record.isBestTime,
   });
+
+  applyAchievementCheck({
+    stats: unwrap(stats),
+    collection: collection(),
+    history: history(),
+    counters: counters(),
+    catalogPairIds: CATALOG_PAIR_IDS,
+  });
+
+  saveData(buildData(null));
+  setSavedGame(null);
+}
+
+function checkLoss(state: GameState): LossReason | null {
+  const rules = getModeRules(mode(), level(), state.totalPairs);
+
+  if (rules.mistakeLimit !== null && state.mismatches >= rules.mistakeLimit) {
+    return "mistakes";
+  }
+
+  if (
+    rules.consecutiveMistakeLimit !== null &&
+    state.consecutiveMismatches >= rules.consecutiveMistakeLimit
+  ) {
+    return "consecutive";
+  }
+
+  return null;
+}
+
+function loseGame(reason: LossReason, finalState: GameState) {
+  clearResolveTimer();
+  clearMoveTimer();
+  stopTimer();
+
+  const finalElapsed = elapsedMs();
+  const record = recordCompletedGame(stats[currentStatsKey()], history(), {
+    moves: finalState.moves,
+    timeMs: finalElapsed,
+    totalPairs: finalState.totalPairs,
+    mode: mode(),
+    level: level(),
+    outcome: "loss",
+  });
+
+  setStats(currentStatsKey(), record.stats);
+  setHistory(record.history);
+  setLastReward(null);
+  setLastResult({
+    quantity: quantity(),
+    mode: mode(),
+    level: level(),
+    outcome: "loss",
+    lossReason: reason,
+    moves: finalState.moves,
+    timeMs: finalElapsed,
+    isBestMoves: false,
+    isBestTime: false,
+  });
+  setGame(reconcile({ ...finalState, phase: "lost", selectedIds: [] }));
 
   applyAchievementCheck({
     stats: unwrap(stats),
@@ -406,13 +509,22 @@ function continueGame() {
   setScreen("game");
   startTimer();
 
+  if (saved.state.phase === "oneSelected") {
+    startMoveTimer();
+  }
+
   if (saved.state.phase === "resolving") {
     scheduleMismatchResolution();
   }
 }
 
 function selectCard(cardId: CardId) {
-  if (screen() !== "game" || game.phase === "resolving" || game.phase === "completed") {
+  if (
+    screen() !== "game" ||
+    game.phase === "resolving" ||
+    game.phase === "completed" ||
+    game.phase === "lost"
+  ) {
     return;
   }
 
@@ -423,11 +535,24 @@ function selectCard(cardId: CardId) {
   setGame(reconcile(next));
 
   if (next.phase === "completed") {
+    clearMoveTimer();
     completeGame(next);
     return;
   }
 
+  const reason = checkLoss(next);
+  if (reason) {
+    loseGame(reason, next);
+    return;
+  }
+
   persistActiveGame(next);
+
+  if (next.phase === "oneSelected") {
+    startMoveTimer();
+  } else {
+    clearMoveTimer();
+  }
 
   if (next.phase === "resolving") {
     scheduleMismatchResolution();
@@ -592,6 +717,7 @@ export const gameStore = {
   mode,
   level,
   quantityConfig: currentQuantityConfig,
+  modeRules,
   t,
   game,
   stats,

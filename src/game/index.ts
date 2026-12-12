@@ -1,6 +1,6 @@
 export type { Card, CardId, CardState, GameAction, GamePhase, GameState, PairId } from "./types";
 export type { QuantityConfig, QuantityId } from "./quantities";
-export type { GameLevelId, GameModeId, ModeRules } from "./modes";
+export type { GameLevelId, GameModeId, LossReason, ModeRules } from "./modes";
 
 export { MISMATCH_DELAY_MS } from "./config";
 export { createBoard } from "./createBoard";

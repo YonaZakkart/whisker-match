@@ -3,6 +3,8 @@ import type { QuantityId } from "./quantities";
 export type GameModeId = "classic" | "marathon" | "perfectionist";
 export type GameLevelId = "casual" | "challenge";
 
+export type LossReason = "time" | "move-time" | "mistakes" | "consecutive";
+
 export const GAME_MODE_IDS: readonly GameModeId[] = ["classic", "marathon", "perfectionist"];
 export const GAME_LEVEL_IDS: readonly GameLevelId[] = ["casual", "challenge"];
 
