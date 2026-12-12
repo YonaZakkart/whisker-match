@@ -1,4 +1,11 @@
-import { QUANTITIES, QUANTITY_IDS, type QuantityId, getModeRules, statsKey } from "@/game";
+import {
+  QUANTITIES,
+  QUANTITY_IDS,
+  type QuantityId,
+  getModeRules,
+  getMultiplayerRules,
+  statsKey,
+} from "@/game";
 import { winRate } from "@/persistence/stats";
 import type { StatsKey } from "@/persistence/types";
 import { gameStore } from "@/store/gameStore";
@@ -8,15 +15,19 @@ import { For, Show } from "solid-js";
 
 const GAME_MODES = ["classic", "marathon", "perfectionist"] as const;
 const GAME_LEVELS = ["casual", "challenge"] as const;
+const RIVALS = ["bot", "friend"] as const;
 
 const percent = (value: number | null) => (value === null ? "—" : `${Math.round(value * 100)}%`);
 
 export const PlayScreen: Component = () => {
   const selected = () => gameStore.quantity();
+  const singlePlayer = () => gameStore.players() === 1;
   const record = () =>
     gameStore.stats[statsKey(selected(), gameStore.mode(), gameStore.level()) as StatsKey];
   const rules = () =>
-    getModeRules(gameStore.mode(), gameStore.level(), QUANTITIES[selected()].pairs);
+    singlePlayer()
+      ? getModeRules(gameStore.mode(), gameStore.level(), QUANTITIES[selected()].pairs)
+      : getMultiplayerRules(gameStore.rival(), gameStore.level());
 
   const quantityLabel = (id: QuantityId) =>
     gameStore.t("quantity.summary", {
@@ -95,28 +106,84 @@ export const PlayScreen: Component = () => {
         </div>
       </section>
 
-      <section class="play-section" aria-labelledby="mode-title">
-        <h2 id="mode-title">{gameStore.t("play.mode")}</h2>
+      <section class="play-section" aria-labelledby="players-title">
+        <h2 id="players-title">{gameStore.t("play.players")}</h2>
         <div class="play-options">
-          <For each={GAME_MODES}>
-            {(mode) => {
-              const active = () => gameStore.mode() === mode;
-
-              return (
-                <button
-                  type="button"
-                  class="play-option"
-                  classList={{ "play-option--active": active() }}
-                  aria-pressed={active()}
-                  onClick={() => gameStore.selectMode(mode)}
-                >
-                  <span class="play-option__label">{gameStore.t(`gameMode.${mode}`)}</span>
-                </button>
-              );
-            }}
-          </For>
+          <button
+            type="button"
+            class="play-option"
+            classList={{ "play-option--active": singlePlayer() }}
+            aria-pressed={singlePlayer()}
+            onClick={() => gameStore.selectPlayers(1)}
+          >
+            <span class="play-option__label">{gameStore.t("play.single")}</span>
+          </button>
+          <button
+            type="button"
+            class="play-option"
+            classList={{ "play-option--active": !singlePlayer() }}
+            aria-pressed={!singlePlayer()}
+            onClick={() => gameStore.selectPlayers(2)}
+          >
+            <span class="play-option__label">{gameStore.t("play.multi")}</span>
+          </button>
         </div>
       </section>
+
+      <Show
+        when={singlePlayer()}
+        fallback={
+          <section class="play-section" aria-labelledby="rival-title">
+            <h2 id="rival-title">{gameStore.t("play.rival")}</h2>
+            <div class="play-options">
+              <For each={RIVALS}>
+                {(rival) => {
+                  const active = () => gameStore.rival() === rival;
+
+                  return (
+                    <button
+                      type="button"
+                      class="play-option"
+                      classList={{ "play-option--active": active() }}
+                      aria-pressed={active()}
+                      onClick={() => gameStore.selectRival(rival)}
+                    >
+                      <span class="play-option__label">{gameStore.t(`rival.${rival}`)}</span>
+                    </button>
+                  );
+                }}
+              </For>
+              <button type="button" class="play-option play-option--disabled" aria-disabled="true">
+                <span class="play-option__label">{gameStore.t("rival.online")}</span>
+                <span class="play-option__meta">{gameStore.t("play.comingSoon")}</span>
+              </button>
+            </div>
+          </section>
+        }
+      >
+        <section class="play-section" aria-labelledby="mode-title">
+          <h2 id="mode-title">{gameStore.t("play.mode")}</h2>
+          <div class="play-options">
+            <For each={GAME_MODES}>
+              {(mode) => {
+                const active = () => gameStore.mode() === mode;
+
+                return (
+                  <button
+                    type="button"
+                    class="play-option"
+                    classList={{ "play-option--active": active() }}
+                    aria-pressed={active()}
+                    onClick={() => gameStore.selectMode(mode)}
+                  >
+                    <span class="play-option__label">{gameStore.t(`gameMode.${mode}`)}</span>
+                  </button>
+                );
+              }}
+            </For>
+          </div>
+        </section>
+      </Show>
 
       <section class="play-section" aria-labelledby="level-title">
         <h2 id="level-title">{gameStore.t("play.difficulty")}</h2>
@@ -146,35 +213,42 @@ export const PlayScreen: Component = () => {
         <p class="play-rules">{ruleText()}</p>
       </section>
 
-      <article class="play-record">
-        <h2>{gameStore.t("play.records")}</h2>
-        <dl class="stats-grid">
-          <div>
-            <dt>{gameStore.t("stats.gamesCompleted")}</dt>
-            <dd>{record().gamesPlayed}</dd>
-          </div>
-          <div>
-            <dt>{gameStore.t("stats.wins")}</dt>
-            <dd>{record().wins}</dd>
-          </div>
-          <div>
-            <dt>{gameStore.t("stats.losses")}</dt>
-            <dd>{record().losses}</dd>
-          </div>
-          <div>
-            <dt>{gameStore.t("stats.winRate")}</dt>
-            <dd>{percent(winRate(record()))}</dd>
-          </div>
-          <div>
-            <dt>{gameStore.t("menu.bestMoves")}</dt>
-            <dd>{record().bestMoves ?? "—"}</dd>
-          </div>
-          <div>
-            <dt>{gameStore.t("menu.bestTime")}</dt>
-            <dd>{record().bestTimeMs === null ? "—" : formatDuration(record().bestTimeMs ?? 0)}</dd>
-          </div>
-        </dl>
-      </article>
+      <Show
+        when={singlePlayer()}
+        fallback={<p class="play-rules">{gameStore.t("play.multiplayerNote")}</p>}
+      >
+        <article class="play-record">
+          <h2>{gameStore.t("play.records")}</h2>
+          <dl class="stats-grid">
+            <div>
+              <dt>{gameStore.t("stats.gamesCompleted")}</dt>
+              <dd>{record().gamesPlayed}</dd>
+            </div>
+            <div>
+              <dt>{gameStore.t("stats.wins")}</dt>
+              <dd>{record().wins}</dd>
+            </div>
+            <div>
+              <dt>{gameStore.t("stats.losses")}</dt>
+              <dd>{record().losses}</dd>
+            </div>
+            <div>
+              <dt>{gameStore.t("stats.winRate")}</dt>
+              <dd>{percent(winRate(record()))}</dd>
+            </div>
+            <div>
+              <dt>{gameStore.t("menu.bestMoves")}</dt>
+              <dd>{record().bestMoves ?? "—"}</dd>
+            </div>
+            <div>
+              <dt>{gameStore.t("menu.bestTime")}</dt>
+              <dd>
+                {record().bestTimeMs === null ? "—" : formatDuration(record().bestTimeMs ?? 0)}
+              </dd>
+            </div>
+          </dl>
+        </article>
+      </Show>
 
       <Show when={gameStore.hasSavedGame()}>
         <p class="menu__warning">{gameStore.t("menu.replaceWarning")}</p>
