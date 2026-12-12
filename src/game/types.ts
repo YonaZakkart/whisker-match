@@ -20,6 +20,9 @@ export interface GameState {
   totalPairs: number;
   mismatches: number;
   consecutiveMismatches: number;
+  players: 1 | 2;
+  currentPlayer: 1 | 2;
+  scores: [number, number];
 }
 
 export type GameAction =
