@@ -14,8 +14,20 @@
 </p>
 
 **Status:** Playable local MVP with collection & rewards, English/Spanish interface, a
-v0.3.1 interface audit, v0.4.0 statistics, v0.5.0 achievements, and v0.6.0 board sizes and
-cards. Features, artwork, and save formats may change between updates.
+v0.3.1 interface audit, v0.4.0 statistics, v0.5.0 achievements, v0.6.0 board sizes and cards,
+and v0.7.0 game modes. Features, artwork, and save formats may change between updates.
+
+## What's new in v0.7.0
+
+- **Game modes**: Classic, Marathon, and Perfectionist, each with Casual and Challenge.
+  Marathon adds an overall time limit (Casual) or a 4-second per-move limit (Challenge).
+  Perfectionist adds a mistake limit, plus a consecutive-mistake limit on Challenge.
+- **Wins and losses**: games can now end in defeat. The Play screen and Statistics show wins,
+  losses, and a win rate for the modes that can lose.
+- **New achievements**: four mode achievements (Marathon, Perfectionist, and both Challenges).
+- **Schema `v9`**: saves migrate automatically from `v1`–`v8`; the old per-board records become
+  Classic/Casual wins.
+- **No new dependencies**.
 
 ## What's new in v0.6.0
 
@@ -96,9 +108,12 @@ backend is required.
   - **Exchange 3 Lost Pawprints** for another random cat (duplicate returns 1 pawprint).
 - Dedicated **Collection** screen: progress, pawprint balance, 3:1 exchange, full keyboard
   and screen-reader support.
-- **Play setup (v0.6.0):** choose the board size, mode, and difficulty, with the matching record.
+- **Play setup (v0.6.0–v0.7.0):** choose the board size, mode, and difficulty, see the rules
+  and the matching record.
 - **Cards screen (v0.6.0):** hide or show cats from new boards.
 - Card backs: Classic and Black, plus three Paw backs unlocked by earning achievements.
+- **Game modes (v0.7.0):** Classic, Marathon, and Perfectionist, each with Casual and Challenge.
+- **Wins, losses, and win rate (v0.7.0):** defeat conditions for Marathon and Perfectionist.
 - Background packs with morning, afternoon, evening, and midnight variants.
 - **English and Spanish interface (v0.3.0):** language selector in Options, browser
   detection for new players, and the chosen language saved locally.
@@ -107,11 +122,11 @@ backend is required.
 - Time-of-day backgrounds follow the local clock automatically; manual time choices are a
   temporary preview and reset when the game is reopened.
 - Move counter, elapsed timer, completion results, and personal records per board size.
-- **Statistics (v0.4.0):** a dedicated screen with per-board-size totals, bests, and the
-  most recent completed games.
-- **Achievements (v0.5.0):** twelve local achievements with pawprint rewards, a dedicated
-  screen, and a discreet unlock notification.
-- Safe `localStorage` persistence with schema versioning, validation, and v1–v7 migration.
+- **Statistics (v0.4.0–v0.7.0):** a dedicated screen with per-mode totals, bests, win rate, and
+  the most recent completed games.
+- **Achievements (v0.5.0–v0.7.0):** seventeen local achievements with pawprint rewards, a
+  dedicated screen, and a discreet unlock notification.
+- Safe `localStorage` persistence with schema versioning, validation, and v1–v8 migration.
 - Continue an unfinished game after reloading the page.
 - Responsive layout for desktop, tablet, and mobile.
 - Cards stay focusable and announce their board position and state for assistive technology.
@@ -200,7 +215,7 @@ need no UI changes.
 
 Saved data lives under the `whisker-match:save` key in `localStorage`. It contains:
 
-- the selected board size and hidden cards;
+- the selected board size, mode, and level, plus hidden cards;
 - the selected card back and background pack;
 - **the selected interface language;**
 - per-board records (games completed, best moves and time, total moves, mismatches, total time);
@@ -209,7 +224,7 @@ Saved data lives under the `whisker-match:save` key in `localStorage`. It contai
 - **unlocked achievements and the exchange counter;**
 - an optional unfinished game with its timer.
 
-Version 1–7 saves are migrated in place to schema `v8`. Malformed or incompatible data is
+Version 1–8 saves are migrated in place to schema `v9`. Malformed or incompatible data is
 discarded and replaced with safe defaults. The temporary time-of-day preview is
 intentionally not saved.
 
