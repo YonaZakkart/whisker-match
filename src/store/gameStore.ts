@@ -333,7 +333,7 @@ function persistActiveGame(state: GameState, elapsed = readElapsed()) {
 }
 
 function persistCurrentGame() {
-  if (screen() !== "game" || game.phase === "completed") return;
+  if (screen() !== "game" || game.phase === "completed" || game.phase === "lost") return;
 
   persistActiveGame(unwrap(game), readElapsed());
 }
