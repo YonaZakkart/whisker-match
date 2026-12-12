@@ -1,4 +1,12 @@
-import { GAME_LEVEL_IDS, GAME_MODE_IDS, type QuantityId, statsKey } from "@/game";
+import {
+  GAME_LEVEL_IDS,
+  GAME_MODE_IDS,
+  type GameLevelId,
+  type GameModeId,
+  QUANTITY_IDS,
+  type QuantityId,
+  statsKey,
+} from "@/game";
 import { STATS_KEYS, type StatsKey } from "@/persistence/types";
 import type { AchievementContext, AchievementDefinition, AchievementProgress } from "./types";
 
@@ -46,6 +54,23 @@ function cleared(context: AchievementContext, quantity: QuantityId): boolean {
   );
 }
 
+function modeWins(context: AchievementContext, mode: GameModeId, level?: GameLevelId): number {
+  return QUANTITY_IDS.reduce((total, quantity) => {
+    if (level) {
+      return total + context.stats[statsKey(quantity, mode, level) as StatsKey].wins;
+    }
+
+    return (
+      total +
+      GAME_LEVEL_IDS.reduce(
+        (sum, currentLevel) =>
+          sum + context.stats[statsKey(quantity, mode, currentLevel) as StatsKey].wins,
+        0,
+      )
+    );
+  }, 0);
+}
+
 export const ACHIEVEMENTS: readonly AchievementDefinition[] = [
   {
     id: "first-win",
@@ -76,6 +101,30 @@ export const ACHIEVEMENTS: readonly AchievementDefinition[] = [
     reward: 3,
     isUnlocked: (context) => cleared(context, "10"),
     progress: (context) => numeric(cleared(context, "10") ? 1 : 0, 1),
+  },
+  {
+    id: "marathon-clear",
+    reward: 2,
+    isUnlocked: (context) => modeWins(context, "marathon") >= 1,
+    progress: (context) => numeric(modeWins(context, "marathon"), 1),
+  },
+  {
+    id: "perfectionist-clear",
+    reward: 2,
+    isUnlocked: (context) => modeWins(context, "perfectionist") >= 1,
+    progress: (context) => numeric(modeWins(context, "perfectionist"), 1),
+  },
+  {
+    id: "marathon-challenge",
+    reward: 3,
+    isUnlocked: (context) => modeWins(context, "marathon", "challenge") >= 1,
+    progress: (context) => numeric(modeWins(context, "marathon", "challenge"), 1),
+  },
+  {
+    id: "perfectionist-challenge",
+    reward: 3,
+    isUnlocked: (context) => modeWins(context, "perfectionist", "challenge") >= 1,
+    progress: (context) => numeric(modeWins(context, "perfectionist", "challenge"), 1),
   },
   {
     id: "perfect-run",

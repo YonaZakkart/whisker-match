@@ -541,6 +541,17 @@ button {
   background: rgba(15, 9, 5, 0.3);
 }
 
+.play-rules {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border: 2px solid rgba(184, 122, 62, 0.48);
+  border-radius: 6px;
+  background: rgba(255, 243, 214, 0.06);
+  color: rgba(255, 243, 214, 0.9);
+  font-size: 0.98rem;
+  line-height: 1.35;
+}
+
 /* Cards */
 .panel--cards {
   width: min(100%, 760px);
@@ -1548,7 +1559,7 @@ button {
 
 .hud {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
   gap: 0.6rem;
   margin: 1rem 0 0.9rem;
 }
@@ -1782,6 +1793,16 @@ button {
   animation: result-pop 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 
+.result--loss .result__inner {
+  border-color: #8c2f1f;
+  box-shadow: 0 8px 0 #8c2f1f, 0 20px 34px rgba(0, 0, 0, 0.42);
+}
+
+.result--loss .result__eyebrow,
+.result--loss .result__summary strong {
+  color: #a83a26;
+}
+
 .result__eyebrow {
   margin: 0;
   color: var(--accent-strong);
@@ -1893,6 +1914,10 @@ button {
 
 .game__status--success {
   color: #a8e09b;
+}
+
+.game__status--danger {
+  color: #ffb09a;
 }
 
 /* Touch press feedback: keep the retro, physical feel without relying on hover. */

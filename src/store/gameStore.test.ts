@@ -472,6 +472,25 @@ describe("game store session flow", () => {
     expect(store.lastResult()?.lossReason).toBe("move-time");
   });
 
+  it("persists the selected mode and level", async () => {
+    const store = await loadStore();
+
+    store.selectMode("marathon");
+    store.selectLevel("challenge");
+
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+    expect(saved.settings.mode).toBe("marathon");
+    expect(saved.settings.level).toBe("challenge");
+  });
+
+  it("unlocks the mode achievement on a marathon win", async () => {
+    const store = await loadStore();
+    store.startGame("3", "marathon", "casual");
+    completeCurrentGame(store);
+
+    expect(store.achievements().unlockedIds).toContain("marathon-clear");
+  });
+
   it("opens the stats screen and returns to the menu", async () => {
     const store = await loadStore();
     store.goToStats();
