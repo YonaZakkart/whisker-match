@@ -13,6 +13,10 @@
   </a>
 </p>
 
+<p align="center">
+  <a href="docs/README_ES.md">Spanish ver.</a>
+</p>
+
 **Status:** Playable local MVP with collection & rewards, English/Spanish interface, a
 v0.3.1 interface audit, v0.4.0 statistics, v0.5.0 achievements, v0.6.0 board sizes and cards,
 v0.7.0 game modes, and v0.8.0 multiplayer. Features, artwork, and save formats may change
@@ -29,120 +33,24 @@ between updates.
 - **Schema `v10`**: saves migrate automatically from `v1`–`v9`.
 - **No new dependencies**.
 
-## What's new in v0.7.0
-
-- **Game modes**: Classic, Marathon, and Perfectionist, each with Casual and Challenge.
-  Marathon adds an overall time limit (Casual) or a 4-second per-move limit (Challenge).
-  Perfectionist adds a mistake limit, plus a consecutive-mistake limit on Challenge.
-- **Wins and losses**: games can now end in defeat. The Play screen and Statistics show wins,
-  losses, and a win rate for the modes that can lose.
-- **New achievements**: four mode achievements (Marathon, Perfectionist, and both Challenges).
-- **Schema `v9`**: saves migrate automatically from `v1`–`v8`; the old per-board records become
-  Classic/Casual wins.
-- **No new dependencies**.
-
-## What's new in v0.6.0
-
-- **New cats and card backs**: Mei Mei, Cool Cat, and Chinese Cat join the roster (11 cats).
-  Card backs are now Classic, Black, and three Paw backs unlocked with achievements.
-- **Board sizes**: choose 3, 6, 8, or 10 pairs (up to 20 cards) on a new Play screen.
-- **Menu and Play split**: the start screen is a clean menu; a dedicated Play screen holds
-  the board size, mode, difficulty, and the matching record.
-- **Cards screen**: hide or show any cat from new boards (at least 10 stay visible).
-- **Schema `v8`**: saves migrate automatically from `v1`–`v7`; the old difficulty records map
-  to board sizes.
-- **No new dependencies** and no gameplay changes beyond the new board size.
-
-## What's new in v0.5.0
-
-- **Achievements**: twelve local achievements with verifiable conditions and pawprint
-  rewards. Unlock them by clearing boards, collecting cats, and exchanging pawprints.
-- **Achievements screen**: a new screen from the menu shows every achievement with its
-  reward, progress, and locked/unlocked state.
-- **Unlock toast**: a discreet, accessible notification appears when an achievement unlocks,
-  without blocking play.
-- **Schema `v6`**: saves migrate automatically from `v1`–`v5`. Achievements already satisfied
-  by a saved game unlock on load.
-- **No new dependencies** and no gameplay changes.
-
-## What's new in v0.4.0
-
-- **Statistics screen**: a new screen from the menu shows per-difficulty records — games
-  completed, best moves and time, total moves, mismatches, and total time — plus the most
-  recent completed games.
-- **Richer records**: each difficulty now tracks total moves, mismatches, and total time
-  alongside the existing bests.
-- **Schema `v5`**: saves migrate automatically from `v1`–`v4`. Existing records, collection,
-  language, and an unfinished game are preserved; the new totals start counting from this
-  release.
-- **No new dependencies** and no gameplay changes.
-
-## What's new in v0.3.1
-
-- **Interface audit**: a full pass over readability, contrast, touch targets, and
-  responsive layout. Pixel-art labels now render at a legible size, secondary text meets
-  stronger contrast on dark backgrounds, and small-screen controls reach the 44 px
-  touch-target minimum.
-- **Mobile polish**: the viewport opts into `viewport-fit=cover` so controls respect iOS
-  safe areas, and interactive elements keep a tactile press without the browser's default
-  tap flash.
-- **No gameplay or save changes**: the save schema stays `v4`; existing saves are
-  unaffected.
-
-## What's new in v0.3.0
-
-- **English and Spanish interface**: every visible string now comes from a typed catalog.
-  Use `Options > Language` to switch languages without reloading.
-- **Language detection and persistence**: new players start in Spanish when the browser
-  reports an `es-*` locale; an existing save always keeps its chosen language.
-- **Schema `v4`**: saves now store `settings.language`. Version 1, 2, and 3 saves migrate
-  automatically with English as the canonical language.
-- **Accessibility**: language names carry their own `lang` attribute so screen readers
-  pronounce “English” and “Español” correctly; `<html lang>` follows the active language.
-- **No new dependencies** and no gameplay changes.
-
-## Demo
-
-Play the live demo at **[whisker-match.vercel.app](https://whisker-match.vercel.app/)**.
-
-The game runs entirely in the browser and keeps progress in `localStorage`; no account or
-backend is required.
+[See all updates](docs/updates.md)
 
 ## Features
 
 - Classic two-card memory rules with mismatch lock, shake feedback, and matched-pair glow.
 - Four board sizes: 3, 6, 8, or 10 pairs (6 to 20 cards).
 - Eleven collectible cat cards, with a random subset drawn for every new game.
-- Card names shown under each piece of artwork.
-- **Collection & rewards (v0.2.0):** every completed board grants one random cat.
-  - New cats are added to the collection.
-  - Duplicates convert to **Lost Pawprints**.
-  - **Exchange 3 Lost Pawprints** for another random cat (duplicate returns 1 pawprint).
-- Dedicated **Collection** screen: progress, pawprint balance, 3:1 exchange, full keyboard
-  and screen-reader support.
-- **Play setup (v0.6.0–v0.7.0):** choose the board size, mode, and difficulty, see the rules
-  and the matching record.
-- **Cards screen (v0.6.0):** hide or show cats from new boards.
-- Card backs: Classic and Black, plus three Paw backs unlocked by earning achievements.
-- **Game modes (v0.7.0):** Classic, Marathon, and Perfectionist, each with Casual and Challenge.
-- **Wins, losses, and win rate (v0.7.0):** defeat conditions for Marathon and Perfectionist.
-- Background packs with morning, afternoon, evening, and midnight variants.
-- **English and Spanish interface (v0.3.0):** language selector in Options, browser
-  detection for new players, and the chosen language saved locally.
-- `Options > Personalization` for language, card backs, background packs, and time-of-day
-  previews.
-- Time-of-day backgrounds follow the local clock automatically; manual time choices are a
-  temporary preview and reset when the game is reopened.
-- Move counter, elapsed timer, completion results, and personal records per board size.
-- **Statistics (v0.4.0–v0.7.0):** a dedicated screen with per-mode totals, bests, win rate, and
-  the most recent completed games.
-- **Achievements (v0.5.0–v0.7.0):** seventeen local achievements with pawprint rewards, a
-  dedicated screen, and a discreet unlock notification.
-- Safe `localStorage` persistence with schema versioning, validation, and v1–v9 migration.
-- Continue an unfinished game after reloading the page.
-- Responsive layout for desktop, tablet, and mobile.
-- Cards stay focusable and announce their board position and state for assistive technology.
-- Pure, testable game logic with automated rule and persistence tests.
+- Collection & rewards: every completed board grants a random cat; duplicates become **Lost
+  Pawprints**, and 3 pawprints exchange for another cat.
+- Game modes: Classic, Marathon, and Perfectionist, each with Casual and Challenge.
+- Multiplayer: play against the bot or a friend on the same screen.
+- Statistics, win rate, and seventeen achievements with pawprint rewards.
+- English and Spanish interface, saved locally.
+- Card backs, background packs, and a pixel-art theme.
+- Safe `localStorage` persistence with v1–v9 migration.
+- Responsive and accessible, with full keyboard and screen-reader support.
+
+[See all features](docs/features.md)
 
 ## Stack
 
@@ -160,17 +68,6 @@ npm run dev
 ```
 
 Open the URL printed by Vite, usually `http://localhost:5173`.
-
-## Scripts
-
-| Command           | Description                         |
-| ----------------- | ----------------------------------- |
-| `npm run dev`     | Start the development server        |
-| `npm run build`   | Type-check and build for production |
-| `npm run preview` | Preview the production build        |
-| `npm run test`    | Run tests                           |
-| `npm run check`   | Run Biome checks                    |
-| `npm run format`  | Format code with Biome              |
 
 ## Project structure
 
@@ -223,40 +120,7 @@ src/
 The Options screen reads these catalogs automatically; empty selectors and future packs
 need no UI changes.
 
-## Local data
-
-Saved data lives under the `whisker-match:save` key in `localStorage`. It contains:
-
-- the selected board size, mode, and level, plus hidden cards;
-- the selected card back and background pack;
-- **the selected interface language;**
-- per-board records (games completed, best moves and time, total moves, mismatches, total time);
-- **the cat collection: owned cards and Lost Pawprint balance;**
-- the most recent completed games (bounded history);
-- **unlocked achievements and the exchange counter;**
-- an optional unfinished game with its timer.
-
-Version 1–9 saves are migrated in place to schema `v10`. Malformed or incompatible data is
-discarded and replaced with safe defaults. The temporary time-of-day preview is
-intentionally not saved.
-
-## Deployment
-
-Vercel is the recommended first host for this Vite app:
-
-1. Import the GitHub repository into Vercel.
-2. Keep the detected framework preset as **Vite**.
-3. Build command: `npm run build`.
-4. Output directory: `dist`.
-
-`public/` is Vite's standard static-assets directory. Vercel copies its contents into
-`dist/` during the build, so **the folder does not need to be renamed**. Any file placed in
-`public/` is served from the site root; for example,
-`public/cards/cats/Kotaro.png` becomes `/cards/cats/Kotaro.png`.
-
-Netlify and Cloudflare Pages use the same build command and `dist` output. GitHub Pages can
-also host the build, but the Vite `base` option must be set to the repository path and the
-deployment workflow must publish `dist/`.
+[See more details](docs/details.md) — scripts, local data, and deployment.
 
 ## License
 
