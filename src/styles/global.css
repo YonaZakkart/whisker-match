@@ -554,6 +554,7 @@ button {
 }
 
 .option-tile__art {
+  position: relative;
   display: grid;
   overflow: hidden;
   border: 1px solid rgba(74, 44, 22, 0.55);
@@ -607,6 +608,27 @@ button {
   color: rgba(255, 243, 214, 0.8);
   font-size: 0.92rem;
   line-height: 1.25;
+}
+
+.option-tile--locked {
+  cursor: default;
+  opacity: 0.9;
+}
+
+.option-tile--locked .option-tile__art img {
+  filter: grayscale(1) brightness(0.5);
+  opacity: 0.7;
+}
+
+.option-tile__lock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  color: rgba(255, 243, 214, 0.85);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 3vw, 1.3rem);
+  place-items: center;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
 }
 
 .options__hint,

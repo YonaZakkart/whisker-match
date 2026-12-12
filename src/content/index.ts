@@ -10,8 +10,11 @@ export type {
 export {
   CARD_BACKS,
   DEFAULT_CARD_BACK_ID,
+  LEGACY_CARD_BACK_IDS,
+  PAW_CARD_BACK_IDS,
   getCardBack,
   isCardBackId,
+  isPawCardBackId,
 } from "./cardBacks";
 export { CAT_CARDS, getCatCard, selectRandomPairIds } from "./cards";
 export {

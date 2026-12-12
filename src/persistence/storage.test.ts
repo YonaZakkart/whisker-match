@@ -55,7 +55,7 @@ describe("local persistence", () => {
     const state = createInitialState(3, ["1", "2", "3"]);
     const data: PersistedData = {
       ...base,
-      settings: { ...base.settings, cardBackId: "midnight" },
+      settings: { ...base.settings, cardBackId: "black" },
       stats: {
         relaxed: {
           gamesPlayed: 3,
@@ -160,8 +160,18 @@ describe("local persistence", () => {
 
     expect(data.version).toBe(STORAGE_VERSION);
     expect(data.settings.language).toBe("en");
-    expect(data.settings.cardBackId).toBe("midnight");
+    expect(data.settings.cardBackId).toBe("black");
     expect(data.collection).toEqual({ ownedPairIds: ["1"], pawprints: 2 });
+  });
+
+  it("maps the removed green back to the classic default", () => {
+    const base = createDefaultData();
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ ...base, settings: { ...base.settings, cardBackId: "forest" } }),
+    );
+
+    expect(loadData().settings.cardBackId).toBe("classic");
   });
 
   it("migrates a version 4 save to v5 preserving language and records", () => {
@@ -171,7 +181,7 @@ describe("local persistence", () => {
         version: 4,
         settings: {
           difficulty: "classic",
-          cardBackId: "midnight",
+          cardBackId: "black",
           backgroundPackId: "whisker-den",
           language: "es",
         },
