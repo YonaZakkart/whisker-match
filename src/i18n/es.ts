@@ -5,6 +5,7 @@ export const es: Record<MessageKey, string> = {
   "common.menu": "Menú",
   "common.done": "Listo",
   "common.backToMenu": "← Menú",
+  "common.back": "← Volver",
   "common.mysteryCat": "Gato misterioso",
 
   "language.en": "English",

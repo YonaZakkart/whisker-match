@@ -15,9 +15,9 @@ export const CardsScreen: Component = () => {
         <button
           class="pixel-button pixel-button--ghost"
           type="button"
-          onClick={() => gameStore.goToMenu()}
+          onClick={() => gameStore.goToOptions()}
         >
-          {gameStore.t("common.backToMenu")}
+          {gameStore.t("common.back")}
         </button>
         <h1 class="cards__title" id="cards-title">
           {gameStore.t("cards.title")}
@@ -25,7 +25,7 @@ export const CardsScreen: Component = () => {
         <button
           class="pixel-button pixel-button--ghost"
           type="button"
-          onClick={() => gameStore.goToMenu()}
+          onClick={() => gameStore.goToOptions()}
         >
           {gameStore.t("common.done")}
         </button>
