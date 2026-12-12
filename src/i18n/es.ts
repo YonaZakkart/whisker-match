@@ -94,6 +94,7 @@ export const es: Record<MessageKey, string> = {
   "game.status.resolving": "No hay pareja. Mira con atención…",
   "game.status.completed": "¡Todas las parejas encontradas!",
   "game.status.lost": "Derrota. Mira el resultado.",
+  "game.status.botTurn": "El bot está pensando…",
   "game.limit": "Límite",
   "game.moveLimit": "{seconds} s/mov.",
   "game.streak": "Racha",
