@@ -491,6 +491,14 @@ describe("game store session flow", () => {
     expect(store.achievements().unlockedIds).toContain("marathon-clear");
   });
 
+  it("does not keep a lost game as the saved game", async () => {
+    const store = await loadStore();
+    store.startGame("3", "marathon", "casual");
+    vi.advanceTimersByTime(69_000 + 300);
+
+    expect(store.savedGame()).toBeNull();
+  });
+
   it("opens the stats screen and returns to the menu", async () => {
     const store = await loadStore();
     store.goToStats();
