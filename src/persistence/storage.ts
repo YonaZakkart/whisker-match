@@ -585,7 +585,19 @@ function parseGameState(value: unknown): GameState | null {
     consecutiveMismatches: isNonNegativeInteger(value.consecutiveMismatches)
       ? value.consecutiveMismatches
       : 0,
+    players: value.players === 2 ? 2 : 1,
+    currentPlayer: value.currentPlayer === 2 ? 2 : 1,
+    scores: parseScores(value.scores),
   };
+}
+
+function parseScores(value: unknown): [number, number] {
+  if (!Array.isArray(value) || value.length < 2) return [0, 0];
+
+  return [
+    isNonNegativeInteger(value[0]) ? value[0] : 0,
+    isNonNegativeInteger(value[1]) ? value[1] : 0,
+  ];
 }
 
 function cloneStats(stats: StatsByKey): StatsByKey {

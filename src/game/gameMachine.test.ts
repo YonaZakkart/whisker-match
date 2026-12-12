@@ -216,4 +216,50 @@ describe("memory game rules", () => {
 
     expect(reduce(lost, { type: "SELECT_CARD", cardId: target.id })).toBe(lost);
   });
+
+  it("keeps the turn on a match and switches it on a mismatch", () => {
+    const state = createInitialState(3, ["1", "2", "3"], Math.random, 2);
+    const a = cardByPair(state.cards, "1", 0);
+    const b = cardByPair(state.cards, "1", 1);
+    const match = reduce(reduce(state, { type: "SELECT_CARD", cardId: a.id }), {
+      type: "SELECT_CARD",
+      cardId: b.id,
+    });
+
+    expect(match.currentPlayer).toBe(1);
+    expect(match.scores).toEqual([1, 0]);
+
+    const c = cardByPair(match.cards, "2", 0);
+    const d = cardByPair(match.cards, "3", 0);
+    const mismatch = reduce(reduce(match, { type: "SELECT_CARD", cardId: c.id }), {
+      type: "SELECT_CARD",
+      cardId: d.id,
+    });
+
+    expect(mismatch.currentPlayer).toBe(2);
+    expect(mismatch.scores).toEqual([1, 0]);
+
+    const resolved = reduce(mismatch, { type: "RESOLVE_MISMATCH" });
+    const e = cardByPair(resolved.cards, "2", 0);
+    const f = cardByPair(resolved.cards, "2", 1);
+    const match2 = reduce(reduce(resolved, { type: "SELECT_CARD", cardId: e.id }), {
+      type: "SELECT_CARD",
+      cardId: f.id,
+    });
+
+    expect(match2.currentPlayer).toBe(2);
+    expect(match2.scores).toEqual([1, 1]);
+  });
+
+  it("keeps a single player on their turn after a mismatch", () => {
+    const state = createInitialState(3, ["1", "2", "3"], Math.random, 1);
+    const c = cardByPair(state.cards, "2", 0);
+    const d = cardByPair(state.cards, "3", 0);
+    const mismatch = reduce(reduce(state, { type: "SELECT_CARD", cardId: c.id }), {
+      type: "SELECT_CARD",
+      cardId: d.id,
+    });
+
+    expect(mismatch.currentPlayer).toBe(1);
+  });
 });
