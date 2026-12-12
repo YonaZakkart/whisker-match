@@ -409,6 +409,69 @@ describe("game store session flow", () => {
     expect(store.collection()).toEqual({ ownedPairIds: CATALOG_IDS, pawprints: 10 });
   });
 
+  it("loses a perfectionist game at the mistake limit", async () => {
+    const store = await loadStore();
+    store.startGame("3", "perfectionist", "casual");
+
+    for (let index = 0; index < 6; index++) {
+      const hidden = store.game.cards.filter((card) => card.state === "hidden");
+      const first = hidden[0];
+      const second = hidden.find((card) => card.pairId !== first.pairId);
+      if (!second) throw new Error("Expected a mismatching card");
+      store.selectCard(first.id);
+      store.selectCard(second.id);
+      vi.advanceTimersByTime(MISMATCH_DELAY_MS);
+    }
+
+    expect(store.game.phase).toBe("lost");
+    expect(store.lastResult()?.outcome).toBe("loss");
+    expect(store.lastResult()?.lossReason).toBe("mistakes");
+    expect(store.stats["3-perfectionist-casual"].losses).toBe(1);
+    expect(store.stats["3-perfectionist-casual"].wins).toBe(0);
+  });
+
+  it("loses a perfectionist challenge game on a mismatch streak", async () => {
+    const store = await loadStore();
+    store.startGame("3", "perfectionist", "challenge");
+
+    for (let index = 0; index < 3; index++) {
+      const hidden = store.game.cards.filter((card) => card.state === "hidden");
+      const first = hidden[0];
+      const second = hidden.find((card) => card.pairId !== first.pairId);
+      if (!second) throw new Error("Expected a mismatching card");
+      store.selectCard(first.id);
+      store.selectCard(second.id);
+      vi.advanceTimersByTime(MISMATCH_DELAY_MS);
+    }
+
+    expect(store.game.phase).toBe("lost");
+    expect(store.lastResult()?.lossReason).toBe("consecutive");
+  });
+
+  it("loses a marathon game when the overall time limit is reached", async () => {
+    const store = await loadStore();
+    store.startGame("3", "marathon", "casual");
+
+    vi.advanceTimersByTime(69_000 + 300);
+
+    expect(store.game.phase).toBe("lost");
+    expect(store.lastResult()?.lossReason).toBe("time");
+    expect(store.stats["3-marathon-casual"].losses).toBe(1);
+  });
+
+  it("loses a marathon challenge game when a move takes too long", async () => {
+    const store = await loadStore();
+    store.startGame("3", "marathon", "challenge");
+    const first = store.game.cards.find((card) => card.state === "hidden");
+    if (!first) throw new Error("Expected a hidden card");
+
+    store.selectCard(first.id);
+    vi.advanceTimersByTime(4_000 + 100);
+
+    expect(store.game.phase).toBe("lost");
+    expect(store.lastResult()?.lossReason).toBe("move-time");
+  });
+
   it("opens the stats screen and returns to the menu", async () => {
     const store = await loadStore();
     store.goToStats();

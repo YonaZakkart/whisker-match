@@ -18,13 +18,17 @@ function totalGames(context: AchievementContext): number {
   return STATS_KEYS.reduce((total, key) => total + context.stats[key].gamesPlayed, 0);
 }
 
+function totalWins(context: AchievementContext): number {
+  return STATS_KEYS.reduce((total, key) => total + context.stats[key].wins, 0);
+}
+
 function ownedCount(context: AchievementContext): number {
   return context.catalogPairIds.filter((pairId) => context.collection.ownedPairIds.includes(pairId))
     .length;
 }
 
 function hasPerfectGame(context: AchievementContext): boolean {
-  return context.history.some((game) => game.mismatches === 0);
+  return context.history.some((game) => game.outcome === "win" && game.mismatches === 0);
 }
 
 function hasFastGame(context: AchievementContext, ms: number): boolean {
@@ -37,7 +41,7 @@ function hasFastGame(context: AchievementContext, ms: number): boolean {
 function cleared(context: AchievementContext, quantity: QuantityId): boolean {
   return GAME_MODE_IDS.some((mode) =>
     GAME_LEVEL_IDS.some(
-      (level) => context.stats[statsKey(quantity, mode, level) as StatsKey].gamesPlayed >= 1,
+      (level) => context.stats[statsKey(quantity, mode, level) as StatsKey].wins >= 1,
     ),
   );
 }
@@ -46,8 +50,8 @@ export const ACHIEVEMENTS: readonly AchievementDefinition[] = [
   {
     id: "first-win",
     reward: 1,
-    isUnlocked: (context) => totalGames(context) >= 1,
-    progress: (context) => numeric(totalGames(context), 1),
+    isUnlocked: (context) => totalWins(context) >= 1,
+    progress: (context) => numeric(totalWins(context), 1),
   },
   {
     id: "pairs-3-clear",

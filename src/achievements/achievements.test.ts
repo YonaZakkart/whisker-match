@@ -38,7 +38,11 @@ function statsWith(
   for (const quantity of ["3", "6", "8", "10"] as const) {
     const override = overrides[quantity];
     if (!override) continue;
-    result[`${quantity}-classic-casual` as StatsKey] = { ...emptyStats(), ...override };
+    const merged = { ...emptyStats(), ...override };
+    if (override.wins === undefined && override.gamesPlayed !== undefined) {
+      merged.wins = override.gamesPlayed;
+    }
+    result[`${quantity}-classic-casual` as StatsKey] = merged;
   }
 
   return result;
