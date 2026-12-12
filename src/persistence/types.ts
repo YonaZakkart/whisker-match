@@ -1,10 +1,10 @@
 import type { AchievementId } from "@/achievements/ids";
 import type { CollectionState } from "@/collection";
 import type { BackgroundPackId, CardBackId } from "@/content";
-import type { DifficultyId, GameState } from "@/game";
+import type { GameState, QuantityId } from "@/game";
 import type { Language } from "@/i18n";
 
-export const STORAGE_VERSION = 6 as const;
+export const STORAGE_VERSION = 7 as const;
 
 export interface DifficultyStats {
   gamesPlayed: number;
@@ -15,32 +15,18 @@ export interface DifficultyStats {
   totalTimeMs: number;
 }
 
-export type StatsByDifficulty = Record<DifficultyId, DifficultyStats>;
+export type StatsByQuantity = Record<QuantityId, DifficultyStats>;
 
 /**
  * One completed game in the bounded local history. It only stores board and
  * timing data, never personal information.
  */
 export interface CompletedGame {
-  difficulty: DifficultyId;
+  pairs: number;
   moves: number;
   mismatches: number;
   timeMs: number;
   completedAt: number;
-}
-
-export interface GameSettings {
-  difficulty: DifficultyId;
-  cardBackId: CardBackId;
-  backgroundPackId: BackgroundPackId;
-  language: Language;
-}
-
-export interface PersistedGame {
-  difficulty: DifficultyId;
-  state: GameState;
-  elapsedMs: number;
-  savedAt: number;
 }
 
 export interface AchievementCounters {
@@ -51,10 +37,24 @@ export interface AchievementState {
   unlockedIds: AchievementId[];
 }
 
+export interface GameSettings {
+  quantity: QuantityId;
+  cardBackId: CardBackId;
+  backgroundPackId: BackgroundPackId;
+  language: Language;
+}
+
+export interface PersistedGame {
+  quantity: QuantityId;
+  state: GameState;
+  elapsedMs: number;
+  savedAt: number;
+}
+
 export interface PersistedData {
   version: typeof STORAGE_VERSION;
   settings: GameSettings;
-  stats: StatsByDifficulty;
+  stats: StatsByQuantity;
   history: CompletedGame[];
   collection: CollectionState;
   achievements: AchievementState;

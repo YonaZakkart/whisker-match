@@ -51,7 +51,7 @@ afterEach(() => {
 describe("game store session flow", () => {
   it("starts a game and saves it", async () => {
     const store = await loadStore();
-    store.startGame("relaxed");
+    store.startGame("3");
 
     expect(store.screen()).toBe("game");
     expect(store.game.totalPairs).toBe(3);
@@ -59,13 +59,13 @@ describe("game store session flow", () => {
     expect(store.savedGame()).not.toBeNull();
 
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-    expect(saved.activeGame.difficulty).toBe("relaxed");
+    expect(saved.activeGame.quantity).toBe("3");
     expect(saved.activeGame.state.totalPairs).toBe(3);
   });
 
   it("counts a matching move and keeps the pair face-up", async () => {
     const store = await loadStore();
-    store.startGame("relaxed");
+    store.startGame("3");
 
     const pairId = store.game.cards[0].pairId;
     const pair = store.game.cards.filter((card) => card.pairId === pairId);
@@ -82,7 +82,7 @@ describe("game store session flow", () => {
 
   it("resolves a mismatch after the delay and blocks extra selections", async () => {
     const store = await loadStore();
-    store.startGame("relaxed");
+    store.startGame("3");
 
     const first = store.game.cards[0];
     const other = findOtherPair(store);
@@ -105,7 +105,7 @@ describe("game store session flow", () => {
 
   it("records a completed game and clears the active save", async () => {
     const store = await loadStore();
-    store.startGame("relaxed");
+    store.startGame("3");
 
     const pairIds = [...new Set(store.game.cards.map((card) => card.pairId))];
 
@@ -116,11 +116,11 @@ describe("game store session flow", () => {
     }
 
     expect(store.game.phase).toBe("completed");
-    expect(store.stats.relaxed.gamesPlayed).toBe(1);
-    expect(store.stats.relaxed.totalMoves).toBe(3);
-    expect(store.stats.relaxed.totalMismatches).toBe(0);
+    expect(store.stats["3"].gamesPlayed).toBe(1);
+    expect(store.stats["3"].totalMoves).toBe(3);
+    expect(store.stats["3"].totalMismatches).toBe(0);
     expect(store.history()).toHaveLength(1);
-    expect(store.history()[0]).toMatchObject({ difficulty: "relaxed", moves: 3, mismatches: 0 });
+    expect(store.history()[0]).toMatchObject({ pairs: 3, moves: 3, mismatches: 0 });
     expect(store.lastResult()?.moves).toBe(3);
     expect(store.lastResult()?.isBestMoves).toBe(true);
     expect(store.lastResult()?.isBestTime).toBe(true);
@@ -128,15 +128,15 @@ describe("game store session flow", () => {
 
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
     expect(saved.activeGame).toBeNull();
-    expect(saved.stats.relaxed.gamesPlayed).toBe(1);
-    expect(saved.stats.relaxed.bestMoves).toBe(3);
-    expect(saved.stats.relaxed.bestTimeMs).not.toBeNull();
+    expect(saved.stats["3"].gamesPlayed).toBe(1);
+    expect(saved.stats["3"].bestMoves).toBe(3);
+    expect(saved.stats["3"].bestTimeMs).not.toBeNull();
     expect(saved.history).toHaveLength(1);
   });
 
   it("does not resume a resolving game — mismatches are not persisted", async () => {
     const firstStore = await loadStore();
-    firstStore.startGame("relaxed");
+    firstStore.startGame("3");
 
     const first = firstStore.game.cards[0];
     const other = findOtherPair(firstStore);
@@ -157,7 +157,7 @@ describe("game store session flow", () => {
 
   it("keeps elapsed time when the player leaves and resumes", async () => {
     const store = await loadStore();
-    store.startGame("relaxed");
+    store.startGame("3");
 
     vi.advanceTimersByTime(5_000);
     store.goToMenu();
@@ -176,11 +176,11 @@ describe("game store session flow", () => {
     const store = await loadStore();
 
     store.selectCardBack("black");
-    store.selectDifficulty("marathon");
+    store.selectQuantity("8");
 
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
     expect(saved.settings.cardBackId).toBe("black");
-    expect(saved.settings.difficulty).toBe("marathon");
+    expect(saved.settings.quantity).toBe("8");
     expect(saved.activeGame).toBeNull();
   });
 
@@ -204,7 +204,7 @@ describe("game store session flow", () => {
     expect(document.documentElement.lang).toBe("es");
 
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-    expect(saved.version).toBe(6);
+    expect(saved.version).toBe(7);
     expect(saved.settings.language).toBe("es");
 
     vi.resetModules();
@@ -215,7 +215,7 @@ describe("game store session flow", () => {
   });
 
   it("loads the persisted language into the initial state", async () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(createDefaultData("classic", "es")));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(createDefaultData("6", "es")));
 
     const store = await loadStore();
 
@@ -261,7 +261,7 @@ describe("game store session flow", () => {
 
   it("grants one new card and persists it with the completed game", async () => {
     const store = await loadStore();
-    store.startGame("relaxed");
+    store.startGame("3");
     vi.spyOn(Math, "random").mockReturnValue(0);
 
     const pairIds = [...new Set(store.game.cards.map((card) => card.pairId))];
@@ -282,7 +282,7 @@ describe("game store session flow", () => {
     expect(setItem).toHaveBeenCalledTimes(1);
     expect(store.collection()).toEqual({ ownedPairIds: ["1"], pawprints: 6 });
     expect(store.achievements().unlockedIds).toEqual(
-      expect.arrayContaining(["first-win", "relaxed-clear", "perfect-run", "speed-run"]),
+      expect.arrayContaining(["first-win", "pairs-3-clear", "perfect-run", "speed-run"]),
     );
     expect(store.lastReward()?.kind).toBe("new-card");
     expect(store.lastReward()?.pairId).toBe("1");
@@ -291,14 +291,14 @@ describe("game store session flow", () => {
     expect(saved.collection).toEqual({ ownedPairIds: ["1"], pawprints: 6 });
     expect(saved.achievements.unlockedIds).toEqual(expect.arrayContaining(["first-win"]));
     expect(saved.activeGame).toBeNull();
-    expect(saved.stats.relaxed.gamesPlayed).toBe(1);
+    expect(saved.stats["3"].gamesPlayed).toBe(1);
   });
 
   it("turns a duplicate reward into one Lost Pawprint", async () => {
     seedCollection({ ownedPairIds: CATALOG_IDS, pawprints: 2 });
 
     const store = await loadStore();
-    store.startGame("relaxed");
+    store.startGame("3");
     vi.spyOn(Math, "random").mockReturnValue(0);
     completeCurrentGame(store);
 
@@ -311,12 +311,12 @@ describe("game store session flow", () => {
 
   it("unlocks achievements on completion and grants their pawprints", async () => {
     const store = await loadStore();
-    store.startGame("relaxed");
+    store.startGame("3");
     vi.spyOn(Math, "random").mockReturnValue(0);
     completeCurrentGame(store);
 
     expect(store.achievements().unlockedIds).toEqual(
-      expect.arrayContaining(["first-win", "relaxed-clear", "perfect-run", "speed-run"]),
+      expect.arrayContaining(["first-win", "pairs-3-clear", "perfect-run", "speed-run"]),
     );
     expect(store.lastUnlocked().length).toBeGreaterThan(0);
     expect(store.collection().pawprints).toBe(6);
@@ -339,7 +339,7 @@ describe("game store session flow", () => {
 
   it("does not grant a reward when the player leaves or restarts", async () => {
     const store = await loadStore();
-    store.startGame("relaxed");
+    store.startGame("3");
 
     store.goToMenu();
     store.restartGame();
@@ -350,7 +350,7 @@ describe("game store session flow", () => {
 
   it("does not grant another card after reloading a completed game", async () => {
     const store = await loadStore();
-    store.startGame("relaxed");
+    store.startGame("3");
     vi.spyOn(Math, "random").mockReturnValue(0);
     completeCurrentGame(store);
 

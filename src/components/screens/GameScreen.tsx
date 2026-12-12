@@ -7,7 +7,7 @@ import { Show, createEffect } from "solid-js";
 
 export const GameScreen: Component = () => {
   const state = gameStore.game;
-  const config = gameStore.difficultyConfig;
+  const config = gameStore.quantityConfig;
   let playAgainButton: HTMLButtonElement | undefined;
 
   createEffect(() => {
@@ -31,8 +31,6 @@ export const GameScreen: Component = () => {
     }
   };
 
-  const difficultyLabel = () => gameStore.t(`difficulty.${gameStore.difficulty()}.label`);
-
   return (
     <section class="panel panel--game" aria-labelledby="game-title">
       <header class="game__topbar">
@@ -44,7 +42,7 @@ export const GameScreen: Component = () => {
           {gameStore.t("common.backToMenu")}
         </button>
         <h1 class="game__title" id="game-title">
-          {gameStore.t("game.title", { difficulty: difficultyLabel() })}
+          {gameStore.t("game.title", { pairs: config().pairs })}
         </h1>
         <button
           class="pixel-button pixel-button--ghost"

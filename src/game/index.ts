@@ -1,12 +1,12 @@
 export type { Card, CardId, CardState, GameAction, GamePhase, GameState, PairId } from "./types";
-export type { DifficultyConfig, DifficultyId } from "./difficulties";
+export type { QuantityConfig, QuantityId } from "./quantities";
 
 export { MISMATCH_DELAY_MS } from "./config";
 export { createBoard } from "./createBoard";
 export {
-  DIFFICULTIES,
-  DIFFICULTY_IDS,
-  getPairIdsForDifficulty,
-  isDifficultyId,
-} from "./difficulties";
+  QUANTITIES,
+  QUANTITY_IDS,
+  getPairIdsForQuantity,
+  isQuantityId,
+} from "./quantities";
 export { createInitialState, reduce } from "./gameMachine";
