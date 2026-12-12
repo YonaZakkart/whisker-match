@@ -398,7 +398,14 @@ function parseActiveGame(value: unknown): PersistedGame | null {
   const state = parseGameState(value.state);
 
   // A finished or mid-mismatch board is never persisted; a saved one is corrupt or stale.
-  if (!state || state.phase === "completed" || state.phase === "resolving") return null;
+  if (
+    !state ||
+    state.phase === "completed" ||
+    state.phase === "resolving" ||
+    state.phase === "lost"
+  ) {
+    return null;
+  }
 
   if (state.totalPairs !== QUANTITIES[quantity].pairs) {
     return null;
@@ -532,6 +539,10 @@ function parseGameState(value: unknown): GameState | null {
     moves: value.moves,
     matchedPairs: value.matchedPairs,
     totalPairs: value.totalPairs,
+    mismatches: isNonNegativeInteger(value.mismatches) ? value.mismatches : 0,
+    consecutiveMismatches: isNonNegativeInteger(value.consecutiveMismatches)
+      ? value.consecutiveMismatches
+      : 0,
   };
 }
 
@@ -545,7 +556,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isGamePhase(value: unknown): value is GamePhase {
   return (
-    value === "idle" || value === "oneSelected" || value === "resolving" || value === "completed"
+    value === "idle" ||
+    value === "oneSelected" ||
+    value === "resolving" ||
+    value === "completed" ||
+    value === "lost"
   );
 }
 
