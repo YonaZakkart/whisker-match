@@ -9,11 +9,12 @@ import {
   type GameState,
   QUANTITY_IDS,
   type QuantityId,
+  type RivalId,
   statsKey,
 } from "@/game";
 import type { Language } from "@/i18n";
 
-export const STORAGE_VERSION = 9 as const;
+export const STORAGE_VERSION = 10 as const;
 
 export type StatsKey = `${QuantityId}-${GameModeId}-${GameLevelId}`;
 
@@ -66,6 +67,8 @@ export interface GameSettings {
   quantity: QuantityId;
   mode: GameModeId;
   level: GameLevelId;
+  players: 1 | 2;
+  rival: RivalId;
   cardBackId: CardBackId;
   backgroundPackId: BackgroundPackId;
   language: Language;
@@ -77,6 +80,7 @@ export interface PersistedGame {
   quantity: QuantityId;
   mode: GameModeId;
   level: GameLevelId;
+  rival: RivalId;
   state: GameState;
   elapsedMs: number;
   savedAt: number;

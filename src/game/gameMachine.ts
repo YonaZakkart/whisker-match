@@ -32,6 +32,8 @@ export function reduce(state: GameState, action: GameAction): GameState {
       return selectCard(state, action.cardId);
     case "RESOLVE_MISMATCH":
       return resolveMismatch(state);
+    case "PASS_TURN":
+      return passTurn(state);
     case "RESET":
       return createInitialState(state.totalPairs, getPairIds(state), Math.random, state.players);
     default:
@@ -133,6 +135,24 @@ function resolveMismatch(state: GameState): GameState {
     cards: hiddenCards,
     phase: "idle",
     selectedIds: [],
+  };
+}
+
+function passTurn(state: GameState): GameState {
+  if (state.players !== 2 || (state.phase !== "idle" && state.phase !== "oneSelected")) {
+    return state;
+  }
+
+  const hiddenCards = state.cards.map((card) =>
+    state.selectedIds.includes(card.id) ? { ...card, state: "hidden" as const } : card,
+  );
+
+  return {
+    ...state,
+    cards: hiddenCards,
+    phase: "idle",
+    selectedIds: [],
+    currentPlayer: state.currentPlayer === 1 ? 2 : 1,
   };
 }
 

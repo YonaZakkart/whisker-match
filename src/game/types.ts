@@ -28,4 +28,5 @@ export interface GameState {
 export type GameAction =
   | { type: "SELECT_CARD"; cardId: CardId }
   | { type: "RESOLVE_MISMATCH" }
+  | { type: "PASS_TURN" }
   | { type: "RESET" };
