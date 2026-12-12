@@ -11,7 +11,7 @@ export const GameScreen: Component = () => {
   let playAgainButton: HTMLButtonElement | undefined;
 
   createEffect(() => {
-    if (state.phase !== "completed") return;
+    if (state.phase !== "completed" && state.phase !== "lost") return;
 
     requestAnimationFrame(() => playAgainButton?.focus());
   });
@@ -28,8 +28,36 @@ export const GameScreen: Component = () => {
         return gameStore.t("game.status.resolving");
       case "completed":
         return gameStore.t("game.status.completed");
+      case "lost":
+        return gameStore.t("game.status.lost");
     }
   };
+
+  const hasLimit = () => {
+    const rules = gameStore.modeRules();
+
+    return (
+      rules.timeLimitMs !== null || rules.moveTimeLimitMs !== null || rules.mistakeLimit !== null
+    );
+  };
+
+  const limitValue = () => {
+    const rules = gameStore.modeRules();
+
+    if (rules.timeLimitMs !== null) {
+      return formatDuration(Math.max(0, rules.timeLimitMs - gameStore.elapsedMs()));
+    }
+    if (rules.moveTimeLimitMs !== null) {
+      return gameStore.t("game.moveLimit", { seconds: Math.round(rules.moveTimeLimitMs / 1000) });
+    }
+    if (rules.mistakeLimit !== null) {
+      return `${state.mismatches}/${rules.mistakeLimit}`;
+    }
+
+    return "—";
+  };
+
+  const lossReason = () => gameStore.lastResult()?.lossReason ?? "time";
 
   return (
     <section class="panel panel--game" aria-labelledby="game-title">
@@ -68,6 +96,20 @@ export const GameScreen: Component = () => {
           <span class="hud__label">{gameStore.t("game.time")}</span>
           <strong>{formatDuration(gameStore.elapsedMs())}</strong>
         </div>
+        <Show when={hasLimit()}>
+          <div class="hud__item">
+            <span class="hud__label">{gameStore.t("game.limit")}</span>
+            <strong>{limitValue()}</strong>
+          </div>
+        </Show>
+        <Show when={gameStore.modeRules().consecutiveMistakeLimit !== null}>
+          <div class="hud__item">
+            <span class="hud__label">{gameStore.t("game.streak")}</span>
+            <strong>
+              {state.consecutiveMismatches}/{gameStore.modeRules().consecutiveMistakeLimit}
+            </strong>
+          </div>
+        </Show>
       </div>
 
       <div class="board-frame">
@@ -75,24 +117,43 @@ export const GameScreen: Component = () => {
           cards={state.cards}
           columns={config().columns}
           cardBackImage={gameStore.cardBack().image}
-          interactive={state.phase !== "resolving" && state.phase !== "completed"}
+          interactive={
+            state.phase !== "resolving" && state.phase !== "completed" && state.phase !== "lost"
+          }
           resolving={state.phase === "resolving"}
           onSelect={gameStore.selectCard}
         />
 
-        <Show when={state.phase === "completed"}>
-          <dialog class="result" open aria-labelledby="result-title">
+        <Show when={state.phase === "completed" || state.phase === "lost"}>
+          <dialog
+            class="result"
+            classList={{ "result--loss": state.phase === "lost" }}
+            open
+            aria-labelledby="result-title"
+          >
             <div class="result__inner">
-              <p class="result__eyebrow">{gameStore.t("result.eyebrow")}</p>
-              <h2 id="result-title">{gameStore.t("result.title")}</h2>
-              <p class="result__summary">
-                {gameStore.t("result.summaryStart", { total: state.totalPairs })}{" "}
-                <strong>{state.moves}</strong> {gameStore.t("result.summaryMiddle")}{" "}
-                <strong>{formatDuration(gameStore.elapsedMs())}</strong>
-                {gameStore.t("result.summaryEnd")}
+              <p class="result__eyebrow">
+                {gameStore.t(state.phase === "lost" ? "result.lossEyebrow" : "result.eyebrow")}
               </p>
+              <h2 id="result-title">
+                {gameStore.t(state.phase === "lost" ? "result.lossTitle" : "result.title")}
+              </h2>
 
-              <Show when={gameStore.lastResult()}>
+              <Show
+                when={state.phase === "lost"}
+                fallback={
+                  <p class="result__summary">
+                    {gameStore.t("result.summaryStart", { total: state.totalPairs })}{" "}
+                    <strong>{state.moves}</strong> {gameStore.t("result.summaryMiddle")}{" "}
+                    <strong>{formatDuration(gameStore.elapsedMs())}</strong>
+                    {gameStore.t("result.summaryEnd")}
+                  </p>
+                }
+              >
+                <p class="result__summary">{gameStore.t(`result.loss.${lossReason()}` as const)}</p>
+              </Show>
+
+              <Show when={state.phase === "completed" && gameStore.lastResult()}>
                 {(result) => (
                   <p class="result__badge">
                     {result().isBestMoves && result().isBestTime
@@ -106,7 +167,7 @@ export const GameScreen: Component = () => {
                 )}
               </Show>
 
-              <Show when={gameStore.lastReward()}>
+              <Show when={state.phase === "completed" && gameStore.lastReward()}>
                 {(reward) => {
                   const card = getCatCard(reward().pairId);
                   const isNew = reward().kind === "new-card";
@@ -159,6 +220,7 @@ export const GameScreen: Component = () => {
         classList={{
           "game__status--alert": state.phase === "resolving",
           "game__status--success": state.phase === "completed",
+          "game__status--danger": state.phase === "lost",
         }}
         aria-live="polite"
       >
