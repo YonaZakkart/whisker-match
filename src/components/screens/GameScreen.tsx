@@ -16,7 +16,12 @@ export const GameScreen: Component = () => {
     requestAnimationFrame(() => playAgainButton?.focus());
   });
 
+  const botTurn = () =>
+    state.players === 2 && gameStore.rival() === "bot" && state.currentPlayer === 2;
+
   const statusText = () => {
+    if (botTurn()) return gameStore.t("game.status.botTurn");
+
     switch (state.phase) {
       case "idle":
         return state.moves === 0
@@ -89,9 +94,6 @@ export const GameScreen: Component = () => {
 
     return gameStore.t(state.phase === "lost" ? "result.lossTitle" : "result.title");
   };
-
-  const botTurn = () =>
-    state.players === 2 && gameStore.rival() === "bot" && state.currentPlayer === 2;
 
   return (
     <section class="panel panel--game" aria-labelledby="game-title">

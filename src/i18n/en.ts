@@ -94,6 +94,7 @@ export const en = {
   "game.status.resolving": "No match. Watch closely…",
   "game.status.completed": "All pairs found!",
   "game.status.lost": "Defeat. Check the result.",
+  "game.status.botTurn": "Bot is thinking…",
   "game.limit": "Limit",
   "game.moveLimit": "{seconds} s/move",
   "game.streak": "Streak",
