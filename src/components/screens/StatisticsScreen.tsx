@@ -1,15 +1,11 @@
-import { DIFFICULTIES, DIFFICULTY_IDS, type DifficultyId } from "@/game";
+import { QUANTITIES, QUANTITY_IDS, type QuantityId } from "@/game";
 import { gameStore } from "@/store/gameStore";
 import { formatDuration } from "@/utils/format";
 import type { Component } from "solid-js";
 import { For, Show } from "solid-js";
 
-const difficultyLabel = (id: DifficultyId) => gameStore.t(`difficulty.${id}.label`);
-const difficultySummary = (id: DifficultyId) =>
-  gameStore.t("difficulty.summary", {
-    pairs: DIFFICULTIES[id].pairs,
-    cards: DIFFICULTIES[id].pairs * 2,
-  });
+const pairsLabel = (pairs: number) => gameStore.t("quantity.pairs", { count: pairs });
+const cardsLabel = (cards: number) => gameStore.t("quantity.cards", { count: cards });
 
 export const StatisticsScreen: Component = () => {
   const history = () => gameStore.history();
@@ -38,15 +34,16 @@ export const StatisticsScreen: Component = () => {
 
       <p class="stats__intro">{gameStore.t("stats.intro")}</p>
 
-      <For each={DIFFICULTY_IDS}>
-        {(id) => {
+      <For each={QUANTITY_IDS}>
+        {(id: QuantityId) => {
           const entry = () => gameStore.stats[id];
+          const config = QUANTITIES[id];
 
           return (
             <section class="stats-section" aria-labelledby={`stats-${id}`}>
               <header class="stats-section__header">
-                <h2 id={`stats-${id}`}>{difficultyLabel(id)}</h2>
-                <span>{difficultySummary(id)}</span>
+                <h2 id={`stats-${id}`}>{pairsLabel(config.pairs)}</h2>
+                <span>{cardsLabel(config.cards)}</span>
               </header>
               <dl class="stats-section__grid">
                 <div>
@@ -91,7 +88,7 @@ export const StatisticsScreen: Component = () => {
             <For each={history()}>
               {(game) => (
                 <li class="stats-recent__item">
-                  <span class="stats-recent__difficulty">{difficultyLabel(game.difficulty)}</span>
+                  <span class="stats-recent__difficulty">{pairsLabel(game.pairs)}</span>
                   <span class="stats-recent__moves">
                     {gameStore.t("stats.gameMoves", { count: game.moves })}
                   </span>

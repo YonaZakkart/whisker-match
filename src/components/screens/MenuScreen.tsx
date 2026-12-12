@@ -1,17 +1,8 @@
-import { DIFFICULTIES, DIFFICULTY_IDS } from "@/game";
 import { gameStore } from "@/store/gameStore";
-import { formatDuration } from "@/utils/format";
 import type { Component } from "solid-js";
-import { For, Show } from "solid-js";
+import { Show } from "solid-js";
 
 export const MenuScreen: Component = () => {
-  const selectedConfig = () => gameStore.difficultyConfig();
-  const selectedId = () => gameStore.difficulty();
-  const selectedStats = () => gameStore.stats[gameStore.difficulty()];
-  const difficultyLabel = (id = selectedId()) => gameStore.t(`difficulty.${id}.label`);
-  const difficultySummary = (config = selectedConfig()) =>
-    gameStore.t("difficulty.summary", { pairs: config.pairs, cards: config.pairs * 2 });
-
   return (
     <section class="panel panel--menu" aria-labelledby="menu-title">
       <header class="brand">
@@ -34,37 +25,11 @@ export const MenuScreen: Component = () => {
           </button>
         </Show>
 
-        <fieldset class="difficulty">
-          <legend class="visually-hidden">{gameStore.t("menu.boardSize")}</legend>
-          <For each={DIFFICULTY_IDS}>
-            {(id) => {
-              const config = DIFFICULTIES[id];
-              const isActive = () => gameStore.difficulty() === id;
-
-              return (
-                <button
-                  type="button"
-                  aria-pressed={isActive()}
-                  class="difficulty__option"
-                  classList={{ "difficulty__option--active": isActive() }}
-                  onClick={() => gameStore.selectDifficulty(id)}
-                >
-                  <span class="difficulty__label">{difficultyLabel(id)}</span>
-                  <span class="difficulty__meta">{difficultySummary(config)}</span>
-                </button>
-              );
-            }}
-          </For>
-        </fieldset>
-
         <button
           class="pixel-button pixel-button--wide"
-          classList={{
-            "pixel-button--primary": !gameStore.hasSavedGame(),
-            "pixel-button--ghost": gameStore.hasSavedGame(),
-          }}
+          classList={{ "pixel-button--primary": !gameStore.hasSavedGame() }}
           type="button"
-          onClick={() => gameStore.startGame()}
+          onClick={() => gameStore.goToPlay()}
         >
           {gameStore.t(gameStore.hasSavedGame() ? "menu.startNew" : "menu.play")}
         </button>
@@ -105,32 +70,6 @@ export const MenuScreen: Component = () => {
           <p class="menu__warning">{gameStore.t("menu.replaceWarning")}</p>
         </Show>
       </div>
-
-      <article class="stats-card">
-        <header class="stats-card__header">
-          <h2>{gameStore.t("menu.recordsTitle", { difficulty: difficultyLabel() })}</h2>
-          <span>{difficultySummary()}</span>
-        </header>
-
-        <dl class="stats-grid">
-          <div>
-            <dt>{gameStore.t("menu.gamesWon")}</dt>
-            <dd>{selectedStats().gamesPlayed}</dd>
-          </div>
-          <div>
-            <dt>{gameStore.t("menu.bestMoves")}</dt>
-            <dd>{selectedStats().bestMoves ?? "—"}</dd>
-          </div>
-          <div>
-            <dt>{gameStore.t("menu.bestTime")}</dt>
-            <dd>
-              {selectedStats().bestTimeMs === null
-                ? "—"
-                : formatDuration(selectedStats().bestTimeMs ?? 0)}
-            </dd>
-          </div>
-        </dl>
-      </article>
 
       <details class="how-to">
         <summary>{gameStore.t("menu.howToPlay")}</summary>

@@ -1,10 +1,9 @@
-import type { DifficultyId } from "@/game";
 import { describe, expect, it } from "vitest";
 import { MAX_HISTORY, createEmptyStats, recordCompletedGame } from "./stats";
 import type { CompletedGame } from "./types";
 
-function run(moves: number, timeMs: number, totalPairs = 6, difficulty: DifficultyId = "classic") {
-  return { difficulty, moves, timeMs, totalPairs };
+function run(moves: number, timeMs: number, totalPairs = 6) {
+  return { moves, timeMs, totalPairs };
 }
 
 describe("recordCompletedGame", () => {
@@ -21,7 +20,7 @@ describe("recordCompletedGame", () => {
     });
     expect(result.history).toHaveLength(1);
     expect(result.history[0]).toMatchObject({
-      difficulty: "classic",
+      pairs: 6,
       moves: 12,
       mismatches: 6,
       timeMs: 45_000,
@@ -68,11 +67,7 @@ describe("recordCompletedGame", () => {
     let history: CompletedGame[] = [];
 
     for (let index = 1; index <= MAX_HISTORY + 5; index++) {
-      const result = recordCompletedGame(
-        stats,
-        history,
-        run(index + 5, index * 1000, 3, "relaxed"),
-      );
+      const result = recordCompletedGame(stats, history, run(index + 5, index * 1000, 3));
       stats = result.stats;
       history = result.history;
     }

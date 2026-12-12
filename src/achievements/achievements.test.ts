@@ -1,4 +1,4 @@
-import type { CompletedGame, DifficultyStats, StatsByDifficulty } from "@/persistence/types";
+import type { CompletedGame, DifficultyStats, StatsByQuantity } from "@/persistence/types";
 import { describe, expect, it } from "vitest";
 import {
   achievementRewardTotal,
@@ -9,7 +9,7 @@ import {
 } from "./achievements";
 import type { AchievementContext } from "./types";
 
-const CATALOG = ["1", "2", "3", "4", "5", "6", "7", "8"];
+const CATALOG = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"];
 
 function emptyStats(): DifficultyStats {
   return {
@@ -23,12 +23,13 @@ function emptyStats(): DifficultyStats {
 }
 
 function statsWith(
-  overrides: Partial<Record<"relaxed" | "classic" | "marathon", Partial<DifficultyStats>>>,
-): StatsByDifficulty {
+  overrides: Partial<Record<"3" | "6" | "8" | "10", Partial<DifficultyStats>>>,
+): StatsByQuantity {
   return {
-    relaxed: { ...emptyStats(), ...overrides.relaxed },
-    classic: { ...emptyStats(), ...overrides.classic },
-    marathon: { ...emptyStats(), ...overrides.marathon },
+    "3": { ...emptyStats(), ...overrides["3"] },
+    "6": { ...emptyStats(), ...overrides["6"] },
+    "8": { ...emptyStats(), ...overrides["8"] },
+    "10": { ...emptyStats(), ...overrides["10"] },
   };
 }
 
@@ -48,29 +49,29 @@ describe("evaluateAchievements", () => {
     expect(evaluateAchievements(context(), [])).toEqual([]);
   });
 
-  it("unlocks the first win and the matching difficulty", () => {
+  it("unlocks the first win and the matching board size", () => {
     const unlocked = evaluateAchievements(
-      context({ stats: statsWith({ relaxed: { gamesPlayed: 1 } }) }),
+      context({ stats: statsWith({ "3": { gamesPlayed: 1 } }) }),
       [],
     );
 
     expect(unlocked).toContain("first-win");
-    expect(unlocked).toContain("relaxed-clear");
-    expect(unlocked).not.toContain("classic-clear");
+    expect(unlocked).toContain("pairs-3-clear");
+    expect(unlocked).not.toContain("pairs-6-clear");
   });
 
   it("does not repeat already unlocked achievements", () => {
-    const ctx = context({ stats: statsWith({ relaxed: { gamesPlayed: 1 } }) });
+    const ctx = context({ stats: statsWith({ "3": { gamesPlayed: 1 } }) });
 
-    expect(evaluateAchievements(ctx, ["first-win", "relaxed-clear"])).toEqual([]);
+    expect(evaluateAchievements(ctx, ["first-win", "pairs-3-clear"])).toEqual([]);
   });
 
   it("unlocks perfect and speed runs from history and bests", () => {
     const history: CompletedGame[] = [
-      { difficulty: "classic", moves: 6, mismatches: 0, timeMs: 5_000, completedAt: 1 },
+      { pairs: 6, moves: 6, mismatches: 0, timeMs: 5_000, completedAt: 1 },
     ];
     const unlocked = evaluateAchievements(
-      context({ stats: statsWith({ classic: { bestTimeMs: 5_000 } }), history }),
+      context({ stats: statsWith({ "6": { bestTimeMs: 5_000 } }), history }),
       [],
     );
 
@@ -88,11 +89,11 @@ describe("evaluateAchievements", () => {
   });
 
   it("unlocks cumulative achievements at their thresholds", () => {
-    const ten = context({ stats: statsWith({ relaxed: { gamesPlayed: 10 } }) });
+    const ten = context({ stats: statsWith({ "3": { gamesPlayed: 10 } }) });
     expect(evaluateAchievements(ten, [])).toContain("dedicated");
     expect(evaluateAchievements(ten, [])).not.toContain("veteran");
 
-    const twentyFive = context({ stats: statsWith({ relaxed: { gamesPlayed: 25 } }) });
+    const twentyFive = context({ stats: statsWith({ "3": { gamesPlayed: 25 } }) });
     expect(evaluateAchievements(twentyFive, [])).toContain("veteran");
   });
 
@@ -107,7 +108,7 @@ describe("evaluateAchievements", () => {
   });
 
   it("reports progress toward the goal", () => {
-    const ctx = context({ stats: statsWith({ relaxed: { gamesPlayed: 3 } }) });
+    const ctx = context({ stats: statsWith({ "3": { gamesPlayed: 3 } }) });
 
     expect(getAchievement("dedicated")?.progress(ctx)).toEqual({ current: 3, target: 10 });
     expect(getAchievement("first-win")?.progress(ctx)).toEqual({ current: 1, target: 1 });
@@ -116,10 +117,10 @@ describe("evaluateAchievements", () => {
 
 describe("applyAchievements", () => {
   it("grants the combined pawprint reward exactly once", () => {
-    const ctx = context({ stats: statsWith({ relaxed: { gamesPlayed: 1 } }) });
+    const ctx = context({ stats: statsWith({ "3": { gamesPlayed: 1 } }) });
     const first = applyAchievements(ctx, createEmptyAchievementState());
 
-    expect(first.unlocked).toEqual(expect.arrayContaining(["first-win", "relaxed-clear"]));
+    expect(first.unlocked).toEqual(expect.arrayContaining(["first-win", "pairs-3-clear"]));
     const reward = achievementRewardTotal(first.unlocked);
     expect(first.collection.pawprints).toBe(reward);
 
@@ -129,7 +130,7 @@ describe("applyAchievements", () => {
   });
 
   it("sums the reward from the catalog", () => {
-    expect(achievementRewardTotal(["first-win", "marathon-clear"])).toBe(3);
+    expect(achievementRewardTotal(["first-win", "pairs-8-clear"])).toBe(3);
     expect(achievementRewardTotal([])).toBe(0);
   });
 });

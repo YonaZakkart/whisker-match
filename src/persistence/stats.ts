@@ -1,11 +1,9 @@
-import type { DifficultyId } from "@/game";
 import type { CompletedGame, DifficultyStats } from "./types";
 
 /** Maximum number of completed games kept in the local history. */
 export const MAX_HISTORY = 20;
 
 export interface CompletedGameInput {
-  difficulty: DifficultyId;
   moves: number;
   timeMs: number;
   totalPairs: number;
@@ -59,7 +57,7 @@ export function recordCompletedGame(
   };
 
   const entry: CompletedGame = {
-    difficulty: input.difficulty,
+    pairs: safePairs,
     moves: safeMoves,
     mismatches: safeMismatches,
     timeMs: safeTime,
