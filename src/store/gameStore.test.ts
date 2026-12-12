@@ -116,9 +116,9 @@ describe("game store session flow", () => {
     }
 
     expect(store.game.phase).toBe("completed");
-    expect(store.stats["3"].gamesPlayed).toBe(1);
-    expect(store.stats["3"].totalMoves).toBe(3);
-    expect(store.stats["3"].totalMismatches).toBe(0);
+    expect(store.stats["3-classic-casual"].gamesPlayed).toBe(1);
+    expect(store.stats["3-classic-casual"].totalMoves).toBe(3);
+    expect(store.stats["3-classic-casual"].totalMismatches).toBe(0);
     expect(store.history()).toHaveLength(1);
     expect(store.history()[0]).toMatchObject({ pairs: 3, moves: 3, mismatches: 0 });
     expect(store.lastResult()?.moves).toBe(3);
@@ -128,9 +128,9 @@ describe("game store session flow", () => {
 
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
     expect(saved.activeGame).toBeNull();
-    expect(saved.stats["3"].gamesPlayed).toBe(1);
-    expect(saved.stats["3"].bestMoves).toBe(3);
-    expect(saved.stats["3"].bestTimeMs).not.toBeNull();
+    expect(saved.stats["3-classic-casual"].gamesPlayed).toBe(1);
+    expect(saved.stats["3-classic-casual"].bestMoves).toBe(3);
+    expect(saved.stats["3-classic-casual"].bestTimeMs).not.toBeNull();
     expect(saved.history).toHaveLength(1);
   });
 
@@ -204,7 +204,7 @@ describe("game store session flow", () => {
     expect(document.documentElement.lang).toBe("es");
 
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-    expect(saved.version).toBe(8);
+    expect(saved.version).toBe(9);
     expect(saved.settings.language).toBe("es");
 
     vi.resetModules();
@@ -291,7 +291,7 @@ describe("game store session flow", () => {
     expect(saved.collection).toEqual({ ownedPairIds: ["1"], pawprints: 6 });
     expect(saved.achievements.unlockedIds).toEqual(expect.arrayContaining(["first-win"]));
     expect(saved.activeGame).toBeNull();
-    expect(saved.stats["3"].gamesPlayed).toBe(1);
+    expect(saved.stats["3-classic-casual"].gamesPlayed).toBe(1);
   });
 
   it("turns a duplicate reward into one Lost Pawprint", async () => {

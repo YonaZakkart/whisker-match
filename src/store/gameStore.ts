@@ -24,6 +24,8 @@ import {
 } from "@/content";
 import {
   type CardId,
+  type GameLevelId,
+  type GameModeId,
   type GameState,
   MISMATCH_DELAY_MS,
   QUANTITIES,
@@ -31,8 +33,11 @@ import {
   type QuantityId,
   createInitialState,
   getPairIdsForQuantity,
+  isGameLevelId,
+  isGameModeId,
   isQuantityId,
   reduce,
+  statsKey,
 } from "@/game";
 import {
   type Language,
@@ -51,6 +56,7 @@ import {
   type PersistedData,
   type PersistedGame,
   STORAGE_VERSION,
+  type StatsKey,
 } from "@/persistence/types";
 import { createSignal } from "solid-js";
 import { createStore, reconcile, unwrap } from "solid-js/store";
@@ -67,6 +73,9 @@ export type Screen =
 
 export interface GameResult {
   quantity: QuantityId;
+  mode: GameModeId;
+  level: GameLevelId;
+  outcome: "win" | "loss";
   moves: number;
   timeMs: number;
   isBestMoves: boolean;
@@ -85,6 +94,8 @@ const CATALOG_PAIR_IDS = CAT_CARDS.map((card) => card.pairId);
 
 const [screen, setScreen] = createSignal<Screen>("menu");
 const [quantity, setQuantity] = createSignal<QuantityId>(initialQuantity);
+const [mode, setMode] = createSignal<GameModeId>(loaded.settings.mode);
+const [level, setLevel] = createSignal<GameLevelId>(loaded.settings.level);
 const [cardBackId, setCardBackId] = createSignal<CardBackId>(
   loaded.settings.cardBackId ?? DEFAULT_CARD_BACK_ID,
 );
@@ -241,11 +252,17 @@ function toggleCardHidden(pairId: string): void {
   persistSettingsAndStats();
 }
 
+function currentStatsKey(): StatsKey {
+  return statsKey(quantity(), mode(), level()) as StatsKey;
+}
+
 function buildData(activeGame: PersistedGame | null): PersistedData {
   return {
     version: STORAGE_VERSION,
     settings: {
       quantity: quantity(),
+      mode: mode(),
+      level: level(),
       cardBackId: cardBackId(),
       backgroundPackId: backgroundPackId(),
       language: language(),
@@ -263,6 +280,8 @@ function buildData(activeGame: PersistedGame | null): PersistedData {
 function persistActiveGame(state: GameState, elapsed = readElapsed()) {
   const activeGame: PersistedGame = {
     quantity: quantity(),
+    mode: mode(),
+    level: level(),
     state,
     elapsedMs: elapsed,
     savedAt: Date.now(),
@@ -301,19 +320,25 @@ function completeGame(finalState: GameState) {
   stopTimer();
 
   const finalElapsed = elapsedMs();
-  const record = recordCompletedGame(stats[quantity()], history(), {
+  const record = recordCompletedGame(stats[currentStatsKey()], history(), {
     moves: finalState.moves,
     timeMs: finalElapsed,
     totalPairs: finalState.totalPairs,
+    mode: mode(),
+    level: level(),
+    outcome: "win",
   });
   const reward = rollReward(collection(), CATALOG_PAIR_IDS);
 
-  setStats(quantity(), record.stats);
+  setStats(currentStatsKey(), record.stats);
   setHistory(record.history);
   setCollection(reward.collection);
   setLastReward(reward);
   setLastResult({
     quantity: quantity(),
+    mode: mode(),
+    level: level(),
+    outcome: "win",
     moves: finalState.moves,
     timeMs: finalElapsed,
     isBestMoves: record.isBestMoves,
@@ -332,8 +357,12 @@ function completeGame(finalState: GameState) {
   setSavedGame(null);
 }
 
-function startGame(nextQuantity: QuantityId = quantity()) {
-  if (!isQuantityId(nextQuantity)) return;
+function startGame(
+  nextQuantity: QuantityId = quantity(),
+  nextMode: GameModeId = mode(),
+  nextLevel: GameLevelId = level(),
+) {
+  if (!isQuantityId(nextQuantity) || !isGameModeId(nextMode) || !isGameLevelId(nextLevel)) return;
 
   clearResolveTimer();
   stopTimer();
@@ -344,6 +373,8 @@ function startGame(nextQuantity: QuantityId = quantity()) {
   );
 
   setQuantity(nextQuantity);
+  setMode(nextMode);
+  setLevel(nextLevel);
   setGame(reconcile(nextState));
   setElapsedMs(0);
   setLastResult(null);
@@ -357,8 +388,8 @@ function continueGame() {
   const saved = savedGame();
   if (!saved) return;
 
-  if (saved.state.phase === "completed") {
-    startGame(saved.quantity);
+  if (saved.state.phase === "completed" || saved.state.phase === "lost") {
+    startGame(saved.quantity, saved.mode, saved.level);
     return;
   }
 
@@ -366,6 +397,8 @@ function continueGame() {
   stopTimer();
 
   setQuantity(saved.quantity);
+  setMode(saved.mode);
+  setLevel(saved.level);
   setGame(reconcile(saved.state));
   setElapsedMs(saved.elapsedMs);
   setLastResult(null);
@@ -477,6 +510,20 @@ function selectQuantity(nextQuantity: QuantityId) {
   persistSettingsAndStats();
 }
 
+function selectMode(nextMode: GameModeId) {
+  if (!isGameModeId(nextMode) || nextMode === mode()) return;
+
+  setMode(nextMode);
+  persistSettingsAndStats();
+}
+
+function selectLevel(nextLevel: GameLevelId) {
+  if (!isGameLevelId(nextLevel) || nextLevel === level()) return;
+
+  setLevel(nextLevel);
+  persistSettingsAndStats();
+}
+
 function selectCardBack(nextCardBackId: CardBackId) {
   if (!isCardBackId(nextCardBackId) || nextCardBackId === cardBackId()) return;
   if (!isCardBackUnlocked(nextCardBackId)) return;
@@ -542,6 +589,8 @@ if (initialAchievement.unlocked.length > 0) {
 export const gameStore = {
   screen,
   quantity,
+  mode,
+  level,
   quantityConfig: currentQuantityConfig,
   t,
   game,
@@ -585,6 +634,8 @@ export const gameStore = {
   goToCards,
   goToAchievements,
   selectQuantity,
+  selectMode,
+  selectLevel,
   selectCardBack,
   selectBackgroundPack,
   selectLanguage,
