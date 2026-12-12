@@ -77,21 +77,23 @@ export function getCatCard(pairId: PairId): CatCard | undefined {
 
 /**
  * Picks a fresh random subset of cards for a board. `random` is injectable so
- * tests can use a deterministic source of randomness.
+ * tests can use a deterministic source of randomness. `pairIds` limits the
+ * pool (for example, to hide some cards from the board).
  */
 export function selectRandomPairIds(
   pairCount: number,
   random: () => number = Math.random,
+  pairIds: readonly PairId[] = CAT_CARDS.map((card) => card.pairId),
 ): PairId[] {
   if (!Number.isInteger(pairCount) || pairCount < 1) {
     throw new Error("pairCount must be a positive integer");
   }
 
-  if (pairCount > CAT_CARDS.length) {
-    throw new Error(`The card catalog only contains ${CAT_CARDS.length} pairs`);
+  if (pairCount > pairIds.length) {
+    throw new Error(`The card catalog only contains ${pairIds.length} pairs`);
   }
 
-  const pool = [...CAT_CARDS];
+  const pool = [...pairIds];
 
   // Partial Fisher-Yates shuffle: only the first `pairCount` slots matter.
   for (let i = 0; i < pairCount; i++) {
@@ -99,5 +101,5 @@ export function selectRandomPairIds(
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
 
-  return pool.slice(0, pairCount).map((card) => card.pairId);
+  return pool.slice(0, pairCount);
 }

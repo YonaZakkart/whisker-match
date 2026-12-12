@@ -47,6 +47,7 @@ export function isQuantityId(value: unknown): value is QuantityId {
 export function getPairIdsForQuantity(
   id: QuantityId,
   random: () => number = Math.random,
+  pairIds?: readonly PairId[],
 ): PairId[] {
-  return selectRandomPairIds(QUANTITIES[id].pairs, random);
+  return selectRandomPairIds(QUANTITIES[id].pairs, random, pairIds);
 }

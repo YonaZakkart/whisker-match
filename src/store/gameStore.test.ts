@@ -204,7 +204,7 @@ describe("game store session flow", () => {
     expect(document.documentElement.lang).toBe("es");
 
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-    expect(saved.version).toBe(7);
+    expect(saved.version).toBe(8);
     expect(saved.settings.language).toBe("es");
 
     vi.resetModules();

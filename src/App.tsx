@@ -1,5 +1,6 @@
 import { AchievementToast } from "@/components/AchievementToast";
 import { AchievementsScreen } from "@/components/screens/AchievementsScreen";
+import { CardsScreen } from "@/components/screens/CardsScreen";
 import { CollectionScreen } from "@/components/screens/CollectionScreen";
 import { GameScreen } from "@/components/screens/GameScreen";
 import { MenuScreen } from "@/components/screens/MenuScreen";
@@ -41,6 +42,9 @@ export const App: Component = () => {
         </Match>
         <Match when={gameStore.screen() === "play"}>
           <PlayScreen />
+        </Match>
+        <Match when={gameStore.screen() === "cards"}>
+          <CardsScreen />
         </Match>
         <Match when={gameStore.screen() === "options"}>
           <OptionsScreen />

@@ -51,6 +51,16 @@ export const es: Record<MessageKey, string> = {
   "gameLevel.casual": "Casual",
   "gameLevel.challenge": "Desafío",
 
+  "cards.title": "Cartas",
+  "cards.intro":
+    "Toca una carta para ocultarla de los tableros nuevos. Toca de nuevo para mostrarla.",
+  "cards.minVisible": "Al menos {count} cartas deben quedar visibles.",
+  "cards.visibleCount": "{visible} de {total} visibles",
+  "cards.hidden": "Oculta",
+  "cards.visible": "Visible",
+  "cards.hiddenAria": "{name}, oculta",
+  "cards.visibleAria": "{name}, visible",
+
   "difficulty.relaxed.label": "Relajado",
   "difficulty.classic.label": "Clásico",
   "difficulty.marathon.label": "Maratón",
@@ -92,6 +102,8 @@ export const es: Record<MessageKey, string> = {
   "options.pawsCollection": "Colección de patas",
   "options.pawsHelp": "Desbloquea estos dorsos consiguiendo logros.",
   "options.unlockAt": "Se desbloquea al {percent}% de los logros",
+  "options.cards": "Cartas",
+  "options.cardsHelp": "Elige qué cartas pueden aparecer en tableros nuevos.",
   "options.scenery": "Ambiente",
   "options.backgroundPack": "Pack de fondos",
   "options.morePacks": "Hay más packs de fondos planificados para una futura actualización.",

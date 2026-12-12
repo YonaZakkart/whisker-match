@@ -27,6 +27,7 @@ import {
   type GameState,
   MISMATCH_DELAY_MS,
   QUANTITIES,
+  QUANTITY_IDS,
   type QuantityId,
   createInitialState,
   getPairIdsForQuantity,
@@ -54,7 +55,15 @@ import {
 import { createSignal } from "solid-js";
 import { createStore, reconcile, unwrap } from "solid-js/store";
 
-export type Screen = "menu" | "play" | "game" | "options" | "collection" | "stats" | "achievements";
+export type Screen =
+  | "menu"
+  | "play"
+  | "cards"
+  | "game"
+  | "options"
+  | "collection"
+  | "stats"
+  | "achievements";
 
 export interface GameResult {
   quantity: QuantityId;
@@ -83,6 +92,7 @@ const [backgroundPackId, setBackgroundPackId] = createSignal<BackgroundPackId>(
   loaded.settings.backgroundPackId ?? DEFAULT_BACKGROUND_PACK_ID,
 );
 const [language, setLanguage] = createSignal<Language>(loaded.settings.language);
+const [hiddenPairIds, setHiddenPairIds] = createSignal<string[]>(loaded.settings.hiddenPairIds);
 const [stats, setStats] = createStore(loaded.stats);
 const [history, setHistory] = createSignal<CompletedGame[]>(loaded.history);
 const [collection, setCollection] = createSignal<CollectionState>(loaded.collection);
@@ -92,9 +102,15 @@ const [lastUnlocked, setLastUnlocked] = createSignal<AchievementId[]>([]);
 const [lastReward, setLastReward] = createSignal<RewardEvent | null>(null);
 const [lastExchange, setLastExchange] = createSignal<RewardEvent | null>(null);
 const [savedGame, setSavedGame] = createSignal<PersistedGame | null>(initialActiveGame);
+const initialVisiblePairIds = CATALOG_PAIR_IDS.filter(
+  (pairId) => !loaded.settings.hiddenPairIds.includes(pairId),
+);
 const [game, setGame] = createStore<GameState>(
   initialActiveGame?.state ??
-    createInitialState(QUANTITIES[initialQuantity].pairs, getPairIdsForQuantity(initialQuantity)),
+    createInitialState(
+      QUANTITIES[initialQuantity].pairs,
+      getPairIdsForQuantity(initialQuantity, Math.random, initialVisiblePairIds),
+    ),
 );
 const [elapsedMs, setElapsedMs] = createSignal(initialActiveGame?.elapsedMs ?? 0);
 const [lastResult, setLastResult] = createSignal<GameResult | null>(null);
@@ -200,6 +216,31 @@ function isCardBackUnlocked(id: CardBackId): boolean {
   return isPawBackUnlocked(id, achievements().unlockedIds.length, ACHIEVEMENTS.length);
 }
 
+const MAX_PAIRS = Math.max(...QUANTITY_IDS.map((id) => QUANTITIES[id].pairs));
+
+function visiblePairIds(): string[] {
+  return CATALOG_PAIR_IDS.filter((pairId) => !hiddenPairIds().includes(pairId));
+}
+
+function isCardHidden(pairId: string): boolean {
+  return hiddenPairIds().includes(pairId);
+}
+
+function toggleCardHidden(pairId: string): void {
+  if (!CATALOG_PAIR_IDS.includes(pairId)) return;
+
+  const hidden = hiddenPairIds();
+  const nextHidden = hidden.includes(pairId)
+    ? hidden.filter((id) => id !== pairId)
+    : [...hidden, pairId];
+
+  // Keep at least the largest board's worth of cards visible.
+  if (CATALOG_PAIR_IDS.length - nextHidden.length < MAX_PAIRS) return;
+
+  setHiddenPairIds(nextHidden);
+  persistSettingsAndStats();
+}
+
 function buildData(activeGame: PersistedGame | null): PersistedData {
   return {
     version: STORAGE_VERSION,
@@ -208,6 +249,7 @@ function buildData(activeGame: PersistedGame | null): PersistedData {
       cardBackId: cardBackId(),
       backgroundPackId: backgroundPackId(),
       language: language(),
+      hiddenPairIds: hiddenPairIds(),
     },
     stats: unwrap(stats),
     history: history(),
@@ -298,7 +340,7 @@ function startGame(nextQuantity: QuantityId = quantity()) {
 
   const nextState = createInitialState(
     QUANTITIES[nextQuantity].pairs,
-    getPairIdsForQuantity(nextQuantity),
+    getPairIdsForQuantity(nextQuantity, Math.random, visiblePairIds()),
   );
 
   setQuantity(nextQuantity);
@@ -420,6 +462,10 @@ function goToPlay() {
   setScreen("play");
 }
 
+function goToCards() {
+  setScreen("cards");
+}
+
 function goToAchievements() {
   setScreen("achievements");
 }
@@ -506,6 +552,9 @@ export const gameStore = {
   lastUnlocked,
   achievementProgress,
   isCardBackUnlocked,
+  hiddenPairIds,
+  isCardHidden,
+  toggleCardHidden,
   lastReward,
   lastExchange,
   elapsedMs,
@@ -533,6 +582,7 @@ export const gameStore = {
   goToOptions,
   goToStats,
   goToPlay,
+  goToCards,
   goToAchievements,
   selectQuantity,
   selectCardBack,

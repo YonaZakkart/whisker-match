@@ -28,6 +28,7 @@ describe("local persistence", () => {
       cardBackId: "classic",
       backgroundPackId: "whisker-den",
       language: "en",
+      hiddenPairIds: [],
     });
     expect(data.activeGame).toBeNull();
     expect(data.collection).toEqual({ ownedPairIds: [], pawprints: 0 });
@@ -320,6 +321,7 @@ describe("local persistence", () => {
       cardBackId: "classic",
       backgroundPackId: "whisker-den",
       language: "en",
+      hiddenPairIds: [],
     });
     expect(data.stats["3"].gamesPlayed).toBe(2);
     expect(data.stats["6"].bestMoves).toBe(12);
@@ -489,6 +491,7 @@ describe("local persistence", () => {
       cardBackId: "classic",
       backgroundPackId: "whisker-den",
       language: "en",
+      hiddenPairIds: [],
     });
   });
 
