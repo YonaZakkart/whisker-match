@@ -17,6 +17,8 @@ export function createInitialState(
     moves: 0,
     matchedPairs: 0,
     totalPairs: pairCount,
+    mismatches: 0,
+    consecutiveMismatches: 0,
   };
 }
 
@@ -38,7 +40,7 @@ function getPairIds(state: GameState): PairId[] {
 }
 
 function selectCard(state: GameState, cardId: CardId): GameState {
-  if (state.phase === "resolving" || state.phase === "completed") {
+  if (state.phase === "resolving" || state.phase === "completed" || state.phase === "lost") {
     return state;
   }
 
@@ -92,6 +94,7 @@ function selectCard(state: GameState, cardId: CardId): GameState {
       selectedIds: [],
       moves: newMoves,
       matchedPairs,
+      consecutiveMismatches: 0,
     };
   }
 
@@ -102,6 +105,8 @@ function selectCard(state: GameState, cardId: CardId): GameState {
     phase: "resolving",
     selectedIds: [firstId, cardId],
     moves: newMoves,
+    mismatches: state.mismatches + 1,
+    consecutiveMismatches: state.consecutiveMismatches + 1,
   };
 }
 

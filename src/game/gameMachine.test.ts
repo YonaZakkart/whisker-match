@@ -33,6 +33,8 @@ describe("memory game rules", () => {
     expect(state.phase).toBe("idle");
     expect(state.moves).toBe(0);
     expect(state.matchedPairs).toBe(0);
+    expect(state.mismatches).toBe(0);
+    expect(state.consecutiveMismatches).toBe(0);
     expect(state.cards).toHaveLength(4);
     expect(state.cards.every((card) => card.state === "hidden")).toBe(true);
   });
@@ -74,6 +76,8 @@ describe("memory game rules", () => {
     expect(afterSecond.phase).toBe("resolving");
     expect(afterSecond.selectedIds).toEqual([first.id, second.id]);
     expect(afterSecond.moves).toBe(1);
+    expect(afterSecond.mismatches).toBe(1);
+    expect(afterSecond.consecutiveMismatches).toBe(1);
     expect(afterSecond.cards.filter((card) => card.state === "revealed")).toHaveLength(2);
 
     const third = firstHiddenCard(afterSecond.cards);
@@ -179,5 +183,37 @@ describe("memory game rules", () => {
     const state = createInitialState(2, ["1", "2"]);
 
     expect(reduce(state, { type: "RESOLVE_MISMATCH" })).toBe(state);
+  });
+
+  it("counts mismatches and resets the streak on a match", () => {
+    const state = createInitialState(2, ["1", "2"]);
+    const a = cardByPair(state.cards, "1", 0);
+    const b = cardByPair(state.cards, "2", 0);
+    const mismatch = reduce(reduce(state, { type: "SELECT_CARD", cardId: a.id }), {
+      type: "SELECT_CARD",
+      cardId: b.id,
+    });
+
+    expect(mismatch.mismatches).toBe(1);
+    expect(mismatch.consecutiveMismatches).toBe(1);
+
+    const resolved = reduce(mismatch, { type: "RESOLVE_MISMATCH" });
+    const c = cardByPair(resolved.cards, "1", 0);
+    const d = cardByPair(resolved.cards, "1", 1);
+    const match = reduce(reduce(resolved, { type: "SELECT_CARD", cardId: c.id }), {
+      type: "SELECT_CARD",
+      cardId: d.id,
+    });
+
+    expect(match.mismatches).toBe(1);
+    expect(match.consecutiveMismatches).toBe(0);
+  });
+
+  it("blocks selections after a loss", () => {
+    const state = createInitialState(2, ["1", "2"]);
+    const lost: GameState = { ...state, phase: "lost" };
+    const target = firstHiddenCard(lost.cards);
+
+    expect(reduce(lost, { type: "SELECT_CARD", cardId: target.id })).toBe(lost);
   });
 });

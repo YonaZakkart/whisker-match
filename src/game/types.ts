@@ -9,7 +9,7 @@ export interface Card {
   state: CardState;
 }
 
-export type GamePhase = "idle" | "oneSelected" | "resolving" | "completed";
+export type GamePhase = "idle" | "oneSelected" | "resolving" | "completed" | "lost";
 
 export interface GameState {
   cards: Card[];
@@ -18,6 +18,8 @@ export interface GameState {
   moves: number;
   matchedPairs: number;
   totalPairs: number;
+  mismatches: number;
+  consecutiveMismatches: number;
 }
 
 export type GameAction =
