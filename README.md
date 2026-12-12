@@ -15,7 +15,19 @@
 
 **Status:** Playable local MVP with collection & rewards, English/Spanish interface, a
 v0.3.1 interface audit, v0.4.0 statistics, v0.5.0 achievements, v0.6.0 board sizes and cards,
-and v0.7.0 game modes. Features, artwork, and save formats may change between updates.
+v0.7.0 game modes, and v0.8.0 multiplayer. Features, artwork, and save formats may change
+between updates.
+
+## What's new in v0.8.0
+
+- **Multiplayer**: play against the bot or a friend on the same screen. A match keeps the
+  turn; a mismatch passes it.
+- **Bot**: random on Casual and memory-based on Challenge.
+- **Friend challenge**: a 4-second move limit passes the turn.
+- **Scores and results**: the HUD shows the turn and score, and the result reports a win,
+  loss, or tie.
+- **Schema `v10`**: saves migrate automatically from `v1`–`v9`.
+- **No new dependencies**.
 
 ## What's new in v0.7.0
 
@@ -126,7 +138,7 @@ backend is required.
   the most recent completed games.
 - **Achievements (v0.5.0–v0.7.0):** seventeen local achievements with pawprint rewards, a
   dedicated screen, and a discreet unlock notification.
-- Safe `localStorage` persistence with schema versioning, validation, and v1–v8 migration.
+- Safe `localStorage` persistence with schema versioning, validation, and v1–v9 migration.
 - Continue an unfinished game after reloading the page.
 - Responsive layout for desktop, tablet, and mobile.
 - Cards stay focusable and announce their board position and state for assistive technology.
@@ -224,7 +236,7 @@ Saved data lives under the `whisker-match:save` key in `localStorage`. It contai
 - **unlocked achievements and the exchange counter;**
 - an optional unfinished game with its timer.
 
-Version 1–8 saves are migrated in place to schema `v9`. Malformed or incompatible data is
+Version 1–9 saves are migrated in place to schema `v10`. Malformed or incompatible data is
 discarded and replaced with safe defaults. The temporary time-of-day preview is
 intentionally not saved.
 
