@@ -12,7 +12,7 @@ function writeActiveGame(activeGame: unknown) {
   localStorage.setItem(
     STORAGE_KEY,
     JSON.stringify({
-      ...createDefaultData("relaxed"),
+      ...createDefaultData("3"),
       activeGame,
     }),
   );
@@ -24,14 +24,15 @@ describe("local persistence", () => {
 
     expect(data.version).toBe(STORAGE_VERSION);
     expect(data.settings).toEqual({
-      difficulty: "classic",
+      quantity: "6",
       cardBackId: "classic",
       backgroundPackId: "whisker-den",
       language: "en",
+      hiddenPairIds: [],
     });
     expect(data.activeGame).toBeNull();
     expect(data.collection).toEqual({ ownedPairIds: [], pawprints: 0 });
-    expect(data.stats.relaxed).toEqual({
+    expect(data.stats["3"]).toEqual({
       gamesPlayed: 0,
       bestMoves: null,
       bestTimeMs: null,
@@ -39,7 +40,7 @@ describe("local persistence", () => {
       totalMismatches: 0,
       totalTimeMs: 0,
     });
-    expect(data.stats.marathon).toEqual({
+    expect(data.stats["8"]).toEqual({
       gamesPlayed: 0,
       bestMoves: null,
       bestTimeMs: null,
@@ -51,13 +52,13 @@ describe("local persistence", () => {
   });
 
   it("round-trips settings, stats, history, and an active game", () => {
-    const base = createDefaultData("relaxed");
+    const base = createDefaultData("3");
     const state = createInitialState(3, ["1", "2", "3"]);
     const data: PersistedData = {
       ...base,
-      settings: { ...base.settings, cardBackId: "midnight" },
+      settings: { ...base.settings, cardBackId: "black" },
       stats: {
-        relaxed: {
+        "3": {
           gamesPlayed: 3,
           bestMoves: 8,
           bestTimeMs: 21_000,
@@ -65,7 +66,7 @@ describe("local persistence", () => {
           totalMismatches: 12,
           totalTimeMs: 90_000,
         },
-        classic: {
+        "6": {
           gamesPlayed: 1,
           bestMoves: 4,
           bestTimeMs: 9_500,
@@ -73,7 +74,7 @@ describe("local persistence", () => {
           totalMismatches: 0,
           totalTimeMs: 9_500,
         },
-        marathon: {
+        "8": {
           gamesPlayed: 2,
           bestMoves: 16,
           bestTimeMs: 64_000,
@@ -81,10 +82,18 @@ describe("local persistence", () => {
           totalMismatches: 18,
           totalTimeMs: 140_000,
         },
+        "10": {
+          gamesPlayed: 0,
+          bestMoves: null,
+          bestTimeMs: null,
+          totalMoves: 0,
+          totalMismatches: 0,
+          totalTimeMs: 0,
+        },
       },
       history: [
         {
-          difficulty: "relaxed",
+          pairs: 3,
           moves: 3,
           mismatches: 0,
           timeMs: 21_000,
@@ -95,7 +104,7 @@ describe("local persistence", () => {
       achievements: { unlockedIds: ["first-win", "collector"] },
       counters: { exchangesMade: 2 },
       activeGame: {
-        difficulty: "relaxed",
+        quantity: "3",
         state,
         elapsedMs: 12_345,
         savedAt: 1_700_000_000_000,
@@ -124,7 +133,7 @@ describe("local persistence", () => {
   });
 
   it("keeps a valid language from a version 4 save", () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(createDefaultData("classic", "es")));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(createDefaultData("6", "es")));
 
     expect(loadData().settings.language).toBe("es");
   });
@@ -160,8 +169,18 @@ describe("local persistence", () => {
 
     expect(data.version).toBe(STORAGE_VERSION);
     expect(data.settings.language).toBe("en");
-    expect(data.settings.cardBackId).toBe("midnight");
+    expect(data.settings.cardBackId).toBe("black");
     expect(data.collection).toEqual({ ownedPairIds: ["1"], pawprints: 2 });
+  });
+
+  it("maps the removed green back to the classic default", () => {
+    const base = createDefaultData();
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ ...base, settings: { ...base.settings, cardBackId: "forest" } }),
+    );
+
+    expect(loadData().settings.cardBackId).toBe("classic");
   });
 
   it("migrates a version 4 save to v5 preserving language and records", () => {
@@ -171,7 +190,7 @@ describe("local persistence", () => {
         version: 4,
         settings: {
           difficulty: "classic",
-          cardBackId: "midnight",
+          cardBackId: "black",
           backgroundPackId: "whisker-den",
           language: "es",
         },
@@ -189,7 +208,7 @@ describe("local persistence", () => {
 
     expect(data.version).toBe(STORAGE_VERSION);
     expect(data.settings.language).toBe("es");
-    expect(data.stats.relaxed).toEqual({
+    expect(data.stats["3"]).toEqual({
       gamesPlayed: 2,
       bestMoves: 10,
       bestTimeMs: 30_000,
@@ -197,15 +216,15 @@ describe("local persistence", () => {
       totalMismatches: 0,
       totalTimeMs: 0,
     });
-    expect(data.stats.marathon.bestMoves).toBe(16);
+    expect(data.stats["8"].bestMoves).toBe(16);
     expect(data.history).toEqual([]);
     expect(data.collection).toEqual({ ownedPairIds: ["1"], pawprints: 2 });
     expect(data.achievements).toEqual({ unlockedIds: [] });
     expect(data.counters).toEqual({ exchangesMade: 0 });
   });
 
-  it("migrates a version 5 save to v6 with empty achievements", () => {
-    const base = createDefaultData("classic", "es");
+  it("migrates a version 5 save to v7 with empty achievements", () => {
+    const base = createDefaultData("6", "es");
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -220,7 +239,7 @@ describe("local persistence", () => {
 
     const data = loadData();
 
-    expect(data.version).toBe(6);
+    expect(data.version).toBe(STORAGE_VERSION);
     expect(data.settings.language).toBe("es");
     expect(data.history).toHaveLength(1);
     expect(data.collection).toEqual({ ownedPairIds: ["1"], pawprints: 2 });
@@ -263,8 +282,8 @@ describe("local persistence", () => {
     const data = loadData();
 
     expect(data.history).toHaveLength(2);
-    expect(data.history[0]).toMatchObject({ difficulty: "relaxed", moves: 3 });
-    expect(data.history[1]).toMatchObject({ difficulty: "classic", moves: 6, completedAt: 0 });
+    expect(data.history[0]).toMatchObject({ pairs: 3, moves: 3 });
+    expect(data.history[1]).toMatchObject({ pairs: 6, moves: 6, completedAt: 0 });
   });
 
   it("caps the stored history at MAX_HISTORY", () => {
@@ -298,19 +317,20 @@ describe("local persistence", () => {
 
     expect(data.version).toBe(STORAGE_VERSION);
     expect(data.settings).toEqual({
-      difficulty: "relaxed",
+      quantity: "3",
       cardBackId: "classic",
       backgroundPackId: "whisker-den",
       language: "en",
+      hiddenPairIds: [],
     });
-    expect(data.stats.relaxed.gamesPlayed).toBe(2);
-    expect(data.stats.classic.bestMoves).toBe(12);
-    expect(data.stats.marathon.gamesPlayed).toBe(0);
+    expect(data.stats["3"].gamesPlayed).toBe(2);
+    expect(data.stats["6"].bestMoves).toBe(12);
+    expect(data.stats["8"].gamesPlayed).toBe(0);
     expect(data.collection).toEqual({ ownedPairIds: [], pawprints: 0 });
   });
 
   it("migrates a version 2 save with records and an active game", () => {
-    const base = createDefaultData("relaxed");
+    const base = createDefaultData("3");
     const state = createInitialState(3, ["1", "2", "3"]);
 
     localStorage.setItem(
@@ -338,7 +358,7 @@ describe("local persistence", () => {
   });
 
   it("migrates a version 2 save with a resolving active game", () => {
-    const base = createDefaultData("relaxed");
+    const base = createDefaultData("3");
     const state = createInitialState(3, ["1", "2", "3"]);
     const first = state.cards[0];
     const second = state.cards.find((card) => card.pairId !== first.pairId)!;
@@ -380,7 +400,7 @@ describe("local persistence", () => {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
-        ...createDefaultData("relaxed"),
+        ...createDefaultData("3"),
         collection: { ownedPairIds: "1,2", pawprints: 4 },
         stats: {
           relaxed: { gamesPlayed: 2, bestMoves: 10, bestTimeMs: 30_000 },
@@ -393,8 +413,8 @@ describe("local persistence", () => {
     const data = loadData();
 
     expect(data.collection).toEqual({ ownedPairIds: [], pawprints: 0 });
-    expect(data.settings.difficulty).toBe("relaxed");
-    expect(data.stats.relaxed.gamesPlayed).toBe(2);
+    expect(data.settings.quantity).toBe("3");
+    expect(data.stats["3"].gamesPlayed).toBe(2);
   });
 
   it("rejects duplicate or empty owned ids", () => {
@@ -457,7 +477,7 @@ describe("local persistence", () => {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
-        ...createDefaultData("classic"),
+        ...createDefaultData("6"),
         settings: {
           difficulty: "classic",
           cardBackId: "neon",
@@ -467,10 +487,11 @@ describe("local persistence", () => {
     );
 
     expect(loadData().settings).toEqual({
-      difficulty: "classic",
+      quantity: "6",
       cardBackId: "classic",
       backgroundPackId: "whisker-den",
       language: "en",
+      hiddenPairIds: [],
     });
   });
 
@@ -478,7 +499,7 @@ describe("local persistence", () => {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
-        ...createDefaultData("relaxed"),
+        ...createDefaultData("3"),
         stats: {
           relaxed: { gamesPlayed: 2, bestMoves: 10, bestTimeMs: 30_000 },
           classic: { gamesPlayed: 0, bestMoves: null, bestTimeMs: null },
@@ -496,8 +517,8 @@ describe("local persistence", () => {
     const data = loadData();
 
     expect(data.activeGame).toBeNull();
-    expect(data.stats.relaxed.gamesPlayed).toBe(2);
-    expect(data.stats.relaxed.bestMoves).toBe(10);
+    expect(data.stats["3"].gamesPlayed).toBe(2);
+    expect(data.stats["3"].bestMoves).toBe(10);
   });
 
   it("replaces malformed nested stats with safe values", () => {
@@ -513,7 +534,7 @@ describe("local persistence", () => {
       }),
     );
 
-    expect(loadData().stats.relaxed).toEqual({
+    expect(loadData().stats["3"]).toEqual({
       gamesPlayed: 0,
       bestMoves: null,
       bestTimeMs: null,

@@ -1,9 +1,11 @@
 import {
+  ACHIEVEMENTS,
   type AchievementContext,
   type AchievementId,
   type AchievementProgress,
   applyAchievements,
   getAchievement,
+  isPawBackUnlocked,
 } from "@/achievements";
 import { type CollectionState, type RewardEvent, exchange, rollReward } from "@/collection";
 import {
@@ -22,13 +24,14 @@ import {
 } from "@/content";
 import {
   type CardId,
-  DIFFICULTIES,
-  type DifficultyId,
   type GameState,
   MISMATCH_DELAY_MS,
+  QUANTITIES,
+  QUANTITY_IDS,
+  type QuantityId,
   createInitialState,
-  getPairIdsForDifficulty,
-  isDifficultyId,
+  getPairIdsForQuantity,
+  isQuantityId,
   reduce,
 } from "@/game";
 import {
@@ -52,10 +55,18 @@ import {
 import { createSignal } from "solid-js";
 import { createStore, reconcile, unwrap } from "solid-js/store";
 
-export type Screen = "menu" | "game" | "options" | "collection" | "stats" | "achievements";
+export type Screen =
+  | "menu"
+  | "play"
+  | "cards"
+  | "game"
+  | "options"
+  | "collection"
+  | "stats"
+  | "achievements";
 
 export interface GameResult {
-  difficulty: DifficultyId;
+  quantity: QuantityId;
   moves: number;
   timeMs: number;
   isBestMoves: boolean;
@@ -68,12 +79,12 @@ function getNavigatorLanguages(): readonly string[] {
 }
 
 const loaded = loadData(undefined, detectLanguage(getNavigatorLanguages()));
-const initialDifficulty = loaded.settings.difficulty;
+const initialQuantity = loaded.settings.quantity;
 const initialActiveGame = loaded.activeGame;
 const CATALOG_PAIR_IDS = CAT_CARDS.map((card) => card.pairId);
 
 const [screen, setScreen] = createSignal<Screen>("menu");
-const [difficulty, setDifficulty] = createSignal<DifficultyId>(initialDifficulty);
+const [quantity, setQuantity] = createSignal<QuantityId>(initialQuantity);
 const [cardBackId, setCardBackId] = createSignal<CardBackId>(
   loaded.settings.cardBackId ?? DEFAULT_CARD_BACK_ID,
 );
@@ -81,6 +92,7 @@ const [backgroundPackId, setBackgroundPackId] = createSignal<BackgroundPackId>(
   loaded.settings.backgroundPackId ?? DEFAULT_BACKGROUND_PACK_ID,
 );
 const [language, setLanguage] = createSignal<Language>(loaded.settings.language);
+const [hiddenPairIds, setHiddenPairIds] = createSignal<string[]>(loaded.settings.hiddenPairIds);
 const [stats, setStats] = createStore(loaded.stats);
 const [history, setHistory] = createSignal<CompletedGame[]>(loaded.history);
 const [collection, setCollection] = createSignal<CollectionState>(loaded.collection);
@@ -90,11 +102,14 @@ const [lastUnlocked, setLastUnlocked] = createSignal<AchievementId[]>([]);
 const [lastReward, setLastReward] = createSignal<RewardEvent | null>(null);
 const [lastExchange, setLastExchange] = createSignal<RewardEvent | null>(null);
 const [savedGame, setSavedGame] = createSignal<PersistedGame | null>(initialActiveGame);
+const initialVisiblePairIds = CATALOG_PAIR_IDS.filter(
+  (pairId) => !loaded.settings.hiddenPairIds.includes(pairId),
+);
 const [game, setGame] = createStore<GameState>(
   initialActiveGame?.state ??
     createInitialState(
-      DIFFICULTIES[initialDifficulty].pairs,
-      getPairIdsForDifficulty(initialDifficulty),
+      QUANTITIES[initialQuantity].pairs,
+      getPairIdsForQuantity(initialQuantity, Math.random, initialVisiblePairIds),
     ),
 );
 const [elapsedMs, setElapsedMs] = createSignal(initialActiveGame?.elapsedMs ?? 0);
@@ -108,8 +123,8 @@ let timerBase = 0;
 let timerStartedAt = 0;
 let resolveTimer: number | null = null;
 
-function currentDifficultyConfig() {
-  return DIFFICULTIES[difficulty()];
+function currentQuantityConfig() {
+  return QUANTITIES[quantity()];
 }
 
 function t(key: TranslateKey, params?: TranslationParams): string {
@@ -197,14 +212,44 @@ function achievementProgress(id: AchievementId): AchievementProgress | null {
   });
 }
 
+function isCardBackUnlocked(id: CardBackId): boolean {
+  return isPawBackUnlocked(id, achievements().unlockedIds.length, ACHIEVEMENTS.length);
+}
+
+const MAX_PAIRS = Math.max(...QUANTITY_IDS.map((id) => QUANTITIES[id].pairs));
+
+function visiblePairIds(): string[] {
+  return CATALOG_PAIR_IDS.filter((pairId) => !hiddenPairIds().includes(pairId));
+}
+
+function isCardHidden(pairId: string): boolean {
+  return hiddenPairIds().includes(pairId);
+}
+
+function toggleCardHidden(pairId: string): void {
+  if (!CATALOG_PAIR_IDS.includes(pairId)) return;
+
+  const hidden = hiddenPairIds();
+  const nextHidden = hidden.includes(pairId)
+    ? hidden.filter((id) => id !== pairId)
+    : [...hidden, pairId];
+
+  // Keep at least the largest board's worth of cards visible.
+  if (CATALOG_PAIR_IDS.length - nextHidden.length < MAX_PAIRS) return;
+
+  setHiddenPairIds(nextHidden);
+  persistSettingsAndStats();
+}
+
 function buildData(activeGame: PersistedGame | null): PersistedData {
   return {
     version: STORAGE_VERSION,
     settings: {
-      difficulty: difficulty(),
+      quantity: quantity(),
       cardBackId: cardBackId(),
       backgroundPackId: backgroundPackId(),
       language: language(),
+      hiddenPairIds: hiddenPairIds(),
     },
     stats: unwrap(stats),
     history: history(),
@@ -217,7 +262,7 @@ function buildData(activeGame: PersistedGame | null): PersistedData {
 
 function persistActiveGame(state: GameState, elapsed = readElapsed()) {
   const activeGame: PersistedGame = {
-    difficulty: difficulty(),
+    quantity: quantity(),
     state,
     elapsedMs: elapsed,
     savedAt: Date.now(),
@@ -256,20 +301,19 @@ function completeGame(finalState: GameState) {
   stopTimer();
 
   const finalElapsed = elapsedMs();
-  const record = recordCompletedGame(stats[difficulty()], history(), {
-    difficulty: difficulty(),
+  const record = recordCompletedGame(stats[quantity()], history(), {
     moves: finalState.moves,
     timeMs: finalElapsed,
     totalPairs: finalState.totalPairs,
   });
   const reward = rollReward(collection(), CATALOG_PAIR_IDS);
 
-  setStats(difficulty(), record.stats);
+  setStats(quantity(), record.stats);
   setHistory(record.history);
   setCollection(reward.collection);
   setLastReward(reward);
   setLastResult({
-    difficulty: difficulty(),
+    quantity: quantity(),
     moves: finalState.moves,
     timeMs: finalElapsed,
     isBestMoves: record.isBestMoves,
@@ -288,18 +332,18 @@ function completeGame(finalState: GameState) {
   setSavedGame(null);
 }
 
-function startGame(nextDifficulty: DifficultyId = difficulty()) {
-  if (!isDifficultyId(nextDifficulty)) return;
+function startGame(nextQuantity: QuantityId = quantity()) {
+  if (!isQuantityId(nextQuantity)) return;
 
   clearResolveTimer();
   stopTimer();
 
   const nextState = createInitialState(
-    DIFFICULTIES[nextDifficulty].pairs,
-    getPairIdsForDifficulty(nextDifficulty),
+    QUANTITIES[nextQuantity].pairs,
+    getPairIdsForQuantity(nextQuantity, Math.random, visiblePairIds()),
   );
 
-  setDifficulty(nextDifficulty);
+  setQuantity(nextQuantity);
   setGame(reconcile(nextState));
   setElapsedMs(0);
   setLastResult(null);
@@ -314,14 +358,14 @@ function continueGame() {
   if (!saved) return;
 
   if (saved.state.phase === "completed") {
-    startGame(saved.difficulty);
+    startGame(saved.quantity);
     return;
   }
 
   clearResolveTimer();
   stopTimer();
 
-  setDifficulty(saved.difficulty);
+  setQuantity(saved.quantity);
   setGame(reconcile(saved.state));
   setElapsedMs(saved.elapsedMs);
   setLastResult(null);
@@ -358,7 +402,7 @@ function selectCard(cardId: CardId) {
 }
 
 function restartGame() {
-  startGame(difficulty());
+  startGame(quantity());
 }
 
 function exchangePawprints(): RewardEvent | null {
@@ -414,19 +458,28 @@ function goToStats() {
   setScreen("stats");
 }
 
+function goToPlay() {
+  setScreen("play");
+}
+
+function goToCards() {
+  setScreen("cards");
+}
+
 function goToAchievements() {
   setScreen("achievements");
 }
 
-function selectDifficulty(nextDifficulty: DifficultyId) {
-  if (!isDifficultyId(nextDifficulty) || nextDifficulty === difficulty()) return;
+function selectQuantity(nextQuantity: QuantityId) {
+  if (!isQuantityId(nextQuantity) || nextQuantity === quantity()) return;
 
-  setDifficulty(nextDifficulty);
+  setQuantity(nextQuantity);
   persistSettingsAndStats();
 }
 
 function selectCardBack(nextCardBackId: CardBackId) {
   if (!isCardBackId(nextCardBackId) || nextCardBackId === cardBackId()) return;
+  if (!isCardBackUnlocked(nextCardBackId)) return;
 
   setCardBackId(nextCardBackId);
   persistSettingsAndStats();
@@ -488,8 +541,8 @@ if (initialAchievement.unlocked.length > 0) {
 
 export const gameStore = {
   screen,
-  difficulty,
-  difficultyConfig: currentDifficultyConfig,
+  quantity,
+  quantityConfig: currentQuantityConfig,
   t,
   game,
   stats,
@@ -498,6 +551,10 @@ export const gameStore = {
   achievements,
   lastUnlocked,
   achievementProgress,
+  isCardBackUnlocked,
+  hiddenPairIds,
+  isCardHidden,
+  toggleCardHidden,
   lastReward,
   lastExchange,
   elapsedMs,
@@ -524,8 +581,10 @@ export const gameStore = {
   goToCollection,
   goToOptions,
   goToStats,
+  goToPlay,
+  goToCards,
   goToAchievements,
-  selectDifficulty,
+  selectQuantity,
   selectCardBack,
   selectBackgroundPack,
   selectLanguage,

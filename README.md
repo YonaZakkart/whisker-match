@@ -14,8 +14,20 @@
 </p>
 
 **Status:** Playable local MVP with collection & rewards, English/Spanish interface, a
-v0.3.1 interface audit, v0.4.0 statistics, and v0.5.0 achievements. Features, artwork, and
-save formats may change between updates.
+v0.3.1 interface audit, v0.4.0 statistics, v0.5.0 achievements, and v0.6.0 board sizes and
+cards. Features, artwork, and save formats may change between updates.
+
+## What's new in v0.6.0
+
+- **New cats and card backs**: Mei Mei, Cool Cat, and Chinese Cat join the roster (11 cats).
+  Card backs are now Classic, Black, and three Paw backs unlocked with achievements.
+- **Board sizes**: choose 3, 6, 8, or 10 pairs (up to 20 cards) on a new Play screen.
+- **Menu and Play split**: the start screen is a clean menu; a dedicated Play screen holds
+  the board size, mode, difficulty, and the matching record.
+- **Cards screen**: hide or show any cat from new boards (at least 10 stay visible).
+- **Schema `v8`**: saves migrate automatically from `v1`–`v7`; the old difficulty records map
+  to board sizes.
+- **No new dependencies** and no gameplay changes beyond the new board size.
 
 ## What's new in v0.5.0
 
@@ -75,8 +87,8 @@ backend is required.
 ## Features
 
 - Classic two-card memory rules with mismatch lock, shake feedback, and matched-pair glow.
-- Three board sizes: Relaxed (3 pairs), Classic (6 pairs), and Marathon (8 pairs).
-- Eight collectible cat cards, with a random subset drawn for every new game.
+- Four board sizes: 3, 6, 8, or 10 pairs (6 to 20 cards).
+- Eleven collectible cat cards, with a random subset drawn for every new game.
 - Card names shown under each piece of artwork.
 - **Collection & rewards (v0.2.0):** every completed board grants one random cat.
   - New cats are added to the collection.
@@ -84,7 +96,9 @@ backend is required.
   - **Exchange 3 Lost Pawprints** for another random cat (duplicate returns 1 pawprint).
 - Dedicated **Collection** screen: progress, pawprint balance, 3:1 exchange, full keyboard
   and screen-reader support.
-- Three selectable card backs: Classic, Black, and Green.
+- **Play setup (v0.6.0):** choose the board size, mode, and difficulty, with the matching record.
+- **Cards screen (v0.6.0):** hide or show cats from new boards.
+- Card backs: Classic and Black, plus three Paw backs unlocked by earning achievements.
 - Background packs with morning, afternoon, evening, and midnight variants.
 - **English and Spanish interface (v0.3.0):** language selector in Options, browser
   detection for new players, and the chosen language saved locally.
@@ -93,11 +107,11 @@ backend is required.
 - Time-of-day backgrounds follow the local clock automatically; manual time choices are a
   temporary preview and reset when the game is reopened.
 - Move counter, elapsed timer, completion results, and personal records per board size.
-- **Statistics (v0.4.0):** a dedicated screen with per-difficulty totals, bests, and the
+- **Statistics (v0.4.0):** a dedicated screen with per-board-size totals, bests, and the
   most recent completed games.
 - **Achievements (v0.5.0):** twelve local achievements with pawprint rewards, a dedicated
   screen, and a discreet unlock notification.
-- Safe `localStorage` persistence with schema versioning, validation, and v1–v5 migration.
+- Safe `localStorage` persistence with schema versioning, validation, and v1–v7 migration.
 - Continue an unfinished game after reloading the page.
 - Responsive layout for desktop, tablet, and mobile.
 - Cards stay focusable and announce their board position and state for assistive technology.
@@ -186,7 +200,7 @@ need no UI changes.
 
 Saved data lives under the `whisker-match:save` key in `localStorage`. It contains:
 
-- the selected board size;
+- the selected board size and hidden cards;
 - the selected card back and background pack;
 - **the selected interface language;**
 - per-board records (games completed, best moves and time, total moves, mismatches, total time);
@@ -195,7 +209,7 @@ Saved data lives under the `whisker-match:save` key in `localStorage`. It contai
 - **unlocked achievements and the exchange counter;**
 - an optional unfinished game with its timer.
 
-Version 1–5 saves are migrated in place to schema `v6`. Malformed or incompatible data is
+Version 1–7 saves are migrated in place to schema `v8`. Malformed or incompatible data is
 discarded and replaced with safe defaults. The temporary time-of-day preview is
 intentionally not saved.
 

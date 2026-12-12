@@ -1,8 +1,9 @@
 export const ACHIEVEMENT_IDS = [
   "first-win",
-  "relaxed-clear",
-  "classic-clear",
-  "marathon-clear",
+  "pairs-3-clear",
+  "pairs-6-clear",
+  "pairs-8-clear",
+  "pairs-10-clear",
   "perfect-run",
   "speed-run",
   "collector",

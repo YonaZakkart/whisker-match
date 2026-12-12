@@ -1,19 +1,21 @@
 import { isAchievementId } from "@/achievements/ids";
 import { type CollectionState, createEmptyCollection } from "@/collection";
 import {
+  type CardBackId,
   DEFAULT_BACKGROUND_PACK_ID,
   DEFAULT_CARD_BACK_ID,
+  LEGACY_CARD_BACK_IDS,
   isBackgroundPackId,
   isCardBackId,
 } from "@/content";
 import {
   type CardState,
-  DIFFICULTIES,
-  DIFFICULTY_IDS,
-  type DifficultyId,
   type GamePhase,
   type GameState,
-  isDifficultyId,
+  QUANTITIES,
+  QUANTITY_IDS,
+  type QuantityId,
+  isQuantityId,
 } from "@/game";
 import { DEFAULT_LANGUAGE, type Language, isLanguage } from "@/i18n";
 import { MAX_HISTORY, createEmptyStats } from "./stats";
@@ -25,7 +27,7 @@ import {
   type PersistedData,
   type PersistedGame,
   STORAGE_VERSION,
-  type StatsByDifficulty,
+  type StatsByQuantity,
 } from "./types";
 
 export const STORAGE_KEY = "whisker-match:save";
@@ -33,21 +35,60 @@ export const STORAGE_KEY = "whisker-match:save";
 const MAX_OWNED_PAIR_IDS = 128;
 const MAX_PAWPRINTS = 999_999;
 
+const LEGACY_QUANTITY_IDS: Record<string, QuantityId> = {
+  relaxed: "3",
+  classic: "6",
+  marathon: "8",
+};
+
+const LEGACY_QUANTITY_KEYS: Record<QuantityId, string | null> = {
+  "3": "relaxed",
+  "6": "classic",
+  "8": "marathon",
+  "10": null,
+};
+
+const LEGACY_HISTORY_PAIRS: Record<string, number> = {
+  relaxed: 3,
+  classic: 6,
+  marathon: 8,
+};
+
+const LEGACY_ACHIEVEMENT_IDS: Record<string, string> = {
+  "relaxed-clear": "pairs-3-clear",
+  "classic-clear": "pairs-6-clear",
+  "marathon-clear": "pairs-8-clear",
+};
+
+function parseQuantityOrNull(value: unknown): QuantityId | null {
+  if (isQuantityId(value)) return value;
+  if (typeof value === "string") {
+    return LEGACY_QUANTITY_IDS[value] ?? null;
+  }
+
+  return null;
+}
+
+function parseQuantity(value: unknown): QuantityId {
+  return parseQuantityOrNull(value) ?? "6";
+}
+
 export function createDefaultData(
-  difficulty: DifficultyId = "classic",
+  quantity: QuantityId = "6",
   language: Language = DEFAULT_LANGUAGE,
 ): PersistedData {
   const stats = Object.fromEntries(
-    DIFFICULTY_IDS.map((id) => [id, createEmptyStats()]),
-  ) as StatsByDifficulty;
+    QUANTITY_IDS.map((id) => [id, createEmptyStats()]),
+  ) as StatsByQuantity;
 
   return {
     version: STORAGE_VERSION,
     settings: {
-      difficulty,
+      quantity,
       cardBackId: DEFAULT_CARD_BACK_ID,
       backgroundPackId: DEFAULT_BACKGROUND_PACK_ID,
       language,
+      hiddenPairIds: [],
     },
     stats,
     history: [],
@@ -62,7 +103,7 @@ export function loadData(
   storage: Storage | null = getStorage(),
   defaultLanguage: Language = DEFAULT_LANGUAGE,
 ): PersistedData {
-  const fallback = createDefaultData("classic", defaultLanguage);
+  const fallback = createDefaultData("6", defaultLanguage);
   if (!storage) return fallback;
 
   try {
@@ -119,32 +160,35 @@ function parsePersistedData(value: unknown, defaultLanguage: Language): Persiste
       value.version !== 3 &&
       value.version !== 4 &&
       value.version !== 5 &&
+      value.version !== 6 &&
+      value.version !== 7 &&
       value.version !== STORAGE_VERSION)
   ) {
     return null;
   }
 
-  const defaults = createDefaultData("classic", defaultLanguage);
+  const defaults = createDefaultData("6", defaultLanguage);
   const settings = isRecord(value.settings) ? value.settings : {};
   // v1-v3 did not store a language; only v4+ preserves a valid preference.
   const languageAware =
-    value.version === 4 || value.version === 5 || value.version === STORAGE_VERSION;
+    value.version === 4 ||
+    value.version === 5 ||
+    value.version === 6 ||
+    value.version === 7 ||
+    value.version === STORAGE_VERSION;
 
   return {
     version: STORAGE_VERSION,
     settings: {
-      difficulty: isDifficultyId(settings.difficulty)
-        ? settings.difficulty
-        : defaults.settings.difficulty,
-      cardBackId: isCardBackId(settings.cardBackId)
-        ? settings.cardBackId
-        : defaults.settings.cardBackId,
+      quantity: parseQuantity(settings.quantity ?? settings.difficulty),
+      cardBackId: parseCardBackId(settings.cardBackId),
       backgroundPackId: isBackgroundPackId(settings.backgroundPackId)
         ? settings.backgroundPackId
         : defaults.settings.backgroundPackId,
       // v1-v3 did not store a language; migrate them to the canonical one.
       language:
         languageAware && isLanguage(settings.language) ? settings.language : DEFAULT_LANGUAGE,
+      hiddenPairIds: parseHiddenPairIds(settings.hiddenPairIds),
     },
     stats: parseStats(value.stats, defaults.stats),
     history: parseHistory(value.history),
@@ -199,12 +243,44 @@ function parseOwnedPairIds(value: unknown): string[] | null {
   return ownedPairIds;
 }
 
-function parseStats(value: unknown, fallback: StatsByDifficulty): StatsByDifficulty {
+function parseCardBackId(value: unknown): CardBackId {
+  if (isCardBackId(value)) return value;
+  if (typeof value === "string") {
+    const legacy = LEGACY_CARD_BACK_IDS[value];
+    if (legacy) return legacy;
+  }
+
+  return DEFAULT_CARD_BACK_ID;
+}
+
+function parseHiddenPairIds(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+
+  const result: string[] = [];
+  const seen = new Set<string>();
+
+  for (const id of value) {
+    if (typeof id !== "string" || id.length === 0 || seen.has(id)) continue;
+
+    seen.add(id);
+    result.push(id);
+  }
+
+  return result;
+}
+
+function parseStats(value: unknown, fallback: StatsByQuantity): StatsByQuantity {
   const result = cloneStats(fallback);
   if (!isRecord(value)) return result;
 
-  for (const id of DIFFICULTY_IDS) {
-    const rawStats = value[id];
+  for (const id of QUANTITY_IDS) {
+    const legacyKey = LEGACY_QUANTITY_KEYS[id];
+    const rawStats = isRecord(value[id])
+      ? value[id]
+      : legacyKey && isRecord(value[legacyKey])
+        ? value[legacyKey]
+        : undefined;
+
     if (isRecord(rawStats)) {
       result[id] = parseDifficultyStats(rawStats, fallback[id]);
     }
@@ -253,13 +329,15 @@ function parseHistory(value: unknown): CompletedGame[] {
   const history: CompletedGame[] = [];
 
   for (const entry of value) {
-    if (!isRecord(entry) || !isDifficultyId(entry.difficulty)) continue;
+    if (!isRecord(entry)) continue;
+    const pairs = parseHistoryPairs(entry);
+    if (pairs === null) continue;
     if (!isPositiveInteger(entry.moves)) continue;
     if (!isNonNegativeInteger(entry.mismatches)) continue;
     if (!isNonNegativeNumber(entry.timeMs)) continue;
 
     history.push({
-      difficulty: entry.difficulty,
+      pairs,
       moves: entry.moves,
       mismatches: entry.mismatches,
       timeMs: entry.timeMs,
@@ -272,6 +350,15 @@ function parseHistory(value: unknown): CompletedGame[] {
   return history;
 }
 
+function parseHistoryPairs(entry: Record<string, unknown>): number | null {
+  if (isPositiveInteger(entry.pairs)) return entry.pairs;
+  if (typeof entry.difficulty === "string") {
+    return LEGACY_HISTORY_PAIRS[entry.difficulty] ?? null;
+  }
+
+  return null;
+}
+
 function parseAchievements(value: unknown): AchievementState {
   if (!isRecord(value) || !Array.isArray(value.unlockedIds)) {
     return { unlockedIds: [] };
@@ -280,7 +367,9 @@ function parseAchievements(value: unknown): AchievementState {
   const unlockedIds: AchievementState["unlockedIds"] = [];
   const seen = new Set<string>();
 
-  for (const id of value.unlockedIds) {
+  for (const rawId of value.unlockedIds) {
+    if (typeof rawId !== "string") continue;
+    const id = LEGACY_ACHIEVEMENT_IDS[rawId] ?? rawId;
     if (!isAchievementId(id) || seen.has(id)) continue;
 
     seen.add(id);
@@ -301,21 +390,22 @@ function parseCounters(value: unknown): AchievementCounters {
 }
 
 function parseActiveGame(value: unknown): PersistedGame | null {
-  if (!isRecord(value) || !isDifficultyId(value.difficulty)) {
-    return null;
-  }
+  if (!isRecord(value)) return null;
+
+  const quantity = parseQuantityOrNull(value.quantity ?? value.difficulty);
+  if (quantity === null) return null;
 
   const state = parseGameState(value.state);
 
   // A finished or mid-mismatch board is never persisted; a saved one is corrupt or stale.
   if (!state || state.phase === "completed" || state.phase === "resolving") return null;
 
-  if (state.totalPairs !== DIFFICULTIES[value.difficulty].pairs) {
+  if (state.totalPairs !== QUANTITIES[quantity].pairs) {
     return null;
   }
 
   return {
-    difficulty: value.difficulty,
+    quantity,
     state,
     elapsedMs: isNonNegativeNumber(value.elapsedMs) ? value.elapsedMs : 0,
     savedAt: isNonNegativeNumber(value.savedAt) ? value.savedAt : Date.now(),
@@ -445,10 +535,8 @@ function parseGameState(value: unknown): GameState | null {
   };
 }
 
-function cloneStats(stats: StatsByDifficulty): StatsByDifficulty {
-  return Object.fromEntries(
-    DIFFICULTY_IDS.map((id) => [id, { ...stats[id] }]),
-  ) as StatsByDifficulty;
+function cloneStats(stats: StatsByQuantity): StatsByQuantity {
+  return Object.fromEntries(QUANTITY_IDS.map((id) => [id, { ...stats[id] }])) as StatsByQuantity;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

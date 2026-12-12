@@ -1,9 +1,11 @@
 import { AchievementToast } from "@/components/AchievementToast";
 import { AchievementsScreen } from "@/components/screens/AchievementsScreen";
+import { CardsScreen } from "@/components/screens/CardsScreen";
 import { CollectionScreen } from "@/components/screens/CollectionScreen";
 import { GameScreen } from "@/components/screens/GameScreen";
 import { MenuScreen } from "@/components/screens/MenuScreen";
 import { OptionsScreen } from "@/components/screens/OptionsScreen";
+import { PlayScreen } from "@/components/screens/PlayScreen";
 import { StatisticsScreen } from "@/components/screens/StatisticsScreen";
 import { gameStore } from "@/store/gameStore";
 import type { Component } from "solid-js";
@@ -37,6 +39,12 @@ export const App: Component = () => {
       <Switch fallback={<MenuScreen />}>
         <Match when={gameStore.screen() === "game"}>
           <GameScreen />
+        </Match>
+        <Match when={gameStore.screen() === "play"}>
+          <PlayScreen />
+        </Match>
+        <Match when={gameStore.screen() === "cards"}>
+          <CardsScreen />
         </Match>
         <Match when={gameStore.screen() === "options"}>
           <OptionsScreen />
