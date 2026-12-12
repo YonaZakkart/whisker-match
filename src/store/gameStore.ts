@@ -1,9 +1,11 @@
 import {
+  ACHIEVEMENTS,
   type AchievementContext,
   type AchievementId,
   type AchievementProgress,
   applyAchievements,
   getAchievement,
+  isPawBackUnlocked,
 } from "@/achievements";
 import { type CollectionState, type RewardEvent, exchange, rollReward } from "@/collection";
 import {
@@ -195,6 +197,10 @@ function achievementProgress(id: AchievementId): AchievementProgress | null {
     counters: counters(),
     catalogPairIds: CATALOG_PAIR_IDS,
   });
+}
+
+function isCardBackUnlocked(id: CardBackId): boolean {
+  return isPawBackUnlocked(id, achievements().unlockedIds.length, ACHIEVEMENTS.length);
 }
 
 function buildData(activeGame: PersistedGame | null): PersistedData {
@@ -427,6 +433,7 @@ function selectDifficulty(nextDifficulty: DifficultyId) {
 
 function selectCardBack(nextCardBackId: CardBackId) {
   if (!isCardBackId(nextCardBackId) || nextCardBackId === cardBackId()) return;
+  if (!isCardBackUnlocked(nextCardBackId)) return;
 
   setCardBackId(nextCardBackId);
   persistSettingsAndStats();
@@ -498,6 +505,7 @@ export const gameStore = {
   achievements,
   lastUnlocked,
   achievementProgress,
+  isCardBackUnlocked,
   lastReward,
   lastExchange,
   elapsedMs,

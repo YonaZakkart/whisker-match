@@ -3,7 +3,7 @@ import { CAT_CARDS, getCatCard, selectRandomPairIds } from "./cards";
 
 describe("cat card catalog", () => {
   it("exposes readable names and art paths for every card", () => {
-    expect(CAT_CARDS).toHaveLength(8);
+    expect(CAT_CARDS).toHaveLength(11);
 
     for (const card of CAT_CARDS) {
       expect(card.name.length).toBeGreaterThan(0);
@@ -12,6 +12,9 @@ describe("cat card catalog", () => {
 
     expect(getCatCard("1")?.name).toBe("A poco si muy brga");
     expect(getCatCard("7")?.name).toBe("Tabby Cat Holding Mug");
+    expect(getCatCard("9")?.name).toBe("Mei Mei");
+    expect(getCatCard("10")?.name).toBe("Cool Cat");
+    expect(getCatCard("11")?.name).toBe("Chinese Cat");
   });
 
   it("selects the requested number of unique cards", () => {
@@ -22,8 +25,8 @@ describe("cat card catalog", () => {
     expect(ids.every((id) => getCatCard(id) !== undefined)).toBe(true);
   });
 
-  it("can build a full board from all eight cats", () => {
-    const ids = selectRandomPairIds(8, () => 0.25);
+  it("can build a full board from all cats", () => {
+    const ids = selectRandomPairIds(11, () => 0.25);
 
     expect(new Set(ids)).toEqual(new Set(CAT_CARDS.map((card) => card.pairId)));
   });
@@ -48,6 +51,6 @@ describe("cat card catalog", () => {
   it("rejects invalid pair counts", () => {
     expect(() => selectRandomPairIds(0)).toThrow("pairCount must be a positive integer");
     expect(() => selectRandomPairIds(1.5)).toThrow("pairCount must be a positive integer");
-    expect(() => selectRandomPairIds(9)).toThrow("only contains 8 pairs");
+    expect(() => selectRandomPairIds(12)).toThrow("only contains 11 pairs");
   });
 });

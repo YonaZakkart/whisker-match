@@ -1,8 +1,10 @@
 import { isAchievementId } from "@/achievements/ids";
 import { type CollectionState, createEmptyCollection } from "@/collection";
 import {
+  type CardBackId,
   DEFAULT_BACKGROUND_PACK_ID,
   DEFAULT_CARD_BACK_ID,
+  LEGACY_CARD_BACK_IDS,
   isBackgroundPackId,
   isCardBackId,
 } from "@/content";
@@ -136,9 +138,7 @@ function parsePersistedData(value: unknown, defaultLanguage: Language): Persiste
       difficulty: isDifficultyId(settings.difficulty)
         ? settings.difficulty
         : defaults.settings.difficulty,
-      cardBackId: isCardBackId(settings.cardBackId)
-        ? settings.cardBackId
-        : defaults.settings.cardBackId,
+      cardBackId: parseCardBackId(settings.cardBackId),
       backgroundPackId: isBackgroundPackId(settings.backgroundPackId)
         ? settings.backgroundPackId
         : defaults.settings.backgroundPackId,
@@ -197,6 +197,16 @@ function parseOwnedPairIds(value: unknown): string[] | null {
   }
 
   return ownedPairIds;
+}
+
+function parseCardBackId(value: unknown): CardBackId {
+  if (isCardBackId(value)) return value;
+  if (typeof value === "string") {
+    const legacy = LEGACY_CARD_BACK_IDS[value];
+    if (legacy) return legacy;
+  }
+
+  return DEFAULT_CARD_BACK_ID;
 }
 
 function parseStats(value: unknown, fallback: StatsByDifficulty): StatsByDifficulty {

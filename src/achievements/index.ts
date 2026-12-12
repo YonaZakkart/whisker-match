@@ -11,3 +11,4 @@ export {
   evaluateAchievements,
   getAchievement,
 } from "./achievements";
+export { PAW_BACK_UNLOCK_RATIO, isPawBackUnlocked, pawBackUnlockRatio } from "./unlocks";

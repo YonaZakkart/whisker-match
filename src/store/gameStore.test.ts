@@ -3,7 +3,7 @@ import { createDefaultData } from "@/persistence/storage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const STORAGE_KEY = "whisker-match:save";
-const CATALOG_IDS = ["1", "2", "3", "4", "5", "6", "7", "8"];
+const CATALOG_IDS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"];
 
 async function loadStore() {
   const module = await import("./gameStore");
@@ -175,13 +175,21 @@ describe("game store session flow", () => {
   it("persists personalization choices immediately", async () => {
     const store = await loadStore();
 
-    store.selectCardBack("midnight");
+    store.selectCardBack("black");
     store.selectDifficulty("marathon");
 
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-    expect(saved.settings.cardBackId).toBe("midnight");
+    expect(saved.settings.cardBackId).toBe("black");
     expect(saved.settings.difficulty).toBe("marathon");
     expect(saved.activeGame).toBeNull();
+  });
+
+  it("rejects locked paw card backs", async () => {
+    const store = await loadStore();
+
+    store.selectCardBack("paw-purple");
+
+    expect(store.cardBackId()).toBe("classic");
   });
 
   it("persists the selected language and updates the document language", async () => {
@@ -364,12 +372,12 @@ describe("game store session flow", () => {
 
     expect(reward?.source).toBe("exchange");
     expect(reward?.kind).toBe("new-card");
-    expect(reward?.pairId).toBe("5");
-    expect(store.collection()).toEqual({ ownedPairIds: ["1", "5"], pawprints: 1 });
+    expect(reward?.pairId).toBe("6");
+    expect(store.collection()).toEqual({ ownedPairIds: ["1", "6"], pawprints: 1 });
     expect(store.lastExchange()).toEqual(reward);
 
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-    expect(saved.collection).toEqual({ ownedPairIds: ["1", "5"], pawprints: 1 });
+    expect(saved.collection).toEqual({ ownedPairIds: ["1", "6"], pawprints: 1 });
 
     store.clearLastExchange();
     expect(store.lastExchange()).toBeNull();

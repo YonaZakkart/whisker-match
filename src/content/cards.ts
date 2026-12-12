@@ -54,6 +54,21 @@ export const CAT_CARDS: readonly CatCard[] = [
     name: "Tole Tole",
     image: `${CAT_ART_PATH}/Tole_Tole.png`,
   },
+  {
+    pairId: "9",
+    name: "Mei Mei",
+    image: `${CAT_ART_PATH}/Mei_Mei.png`,
+  },
+  {
+    pairId: "10",
+    name: "Cool Cat",
+    image: `${CAT_ART_PATH}/Cool_cat.png`,
+  },
+  {
+    pairId: "11",
+    name: "Chinese Cat",
+    image: `${CAT_ART_PATH}/Chinese_cat.png`,
+  },
 ];
 
 export function getCatCard(pairId: PairId): CatCard | undefined {
