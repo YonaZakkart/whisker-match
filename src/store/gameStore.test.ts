@@ -425,6 +425,31 @@ describe("game store session flow", () => {
     expect(store.screen()).toBe("menu");
   });
 
+  it("opens the cards screen and toggles hidden cards", async () => {
+    const store = await loadStore();
+    store.goToCards();
+    expect(store.screen()).toBe("cards");
+
+    expect(store.isCardHidden("1")).toBe(false);
+    store.toggleCardHidden("1");
+    expect(store.isCardHidden("1")).toBe(true);
+
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+    expect(saved.settings.hiddenPairIds).toEqual(["1"]);
+
+    store.toggleCardHidden("1");
+    expect(store.isCardHidden("1")).toBe(false);
+  });
+
+  it("keeps at least ten cards visible", async () => {
+    const store = await loadStore();
+
+    store.toggleCardHidden("1");
+    store.toggleCardHidden("2");
+
+    expect(store.hiddenPairIds()).toEqual(["1"]);
+  });
+
   it("opens the collection screen and clears the exchange result on exit", async () => {
     seedCollection({ ownedPairIds: ["1"], pawprints: 3 });
 

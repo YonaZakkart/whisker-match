@@ -2,7 +2,7 @@ import { QUANTITIES, QUANTITY_IDS, type QuantityId } from "@/game";
 import { gameStore } from "@/store/gameStore";
 import { formatDuration } from "@/utils/format";
 import type { Component } from "solid-js";
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 
 const GAME_MODES = ["classic", "marathon", "perfectionist"] as const;
 const GAME_LEVELS = ["casual", "challenge"] as const;
@@ -141,6 +141,10 @@ export const PlayScreen: Component = () => {
           </div>
         </dl>
       </article>
+
+      <Show when={gameStore.hasSavedGame()}>
+        <p class="menu__warning">{gameStore.t("menu.replaceWarning")}</p>
+      </Show>
 
       <button
         class="pixel-button pixel-button--primary pixel-button--wide"

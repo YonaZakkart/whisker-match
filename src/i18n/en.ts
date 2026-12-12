@@ -6,6 +6,7 @@ export const en = {
   "common.menu": "Menu",
   "common.done": "Done",
   "common.backToMenu": "← Menu",
+  "common.back": "← Back",
   "common.mysteryCat": "Mystery cat",
 
   "language.en": "English",
