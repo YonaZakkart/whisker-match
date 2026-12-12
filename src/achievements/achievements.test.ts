@@ -1,4 +1,10 @@
-import type { CompletedGame, DifficultyStats, StatsByQuantity } from "@/persistence/types";
+import {
+  type CompletedGame,
+  type DifficultyStats,
+  STATS_KEYS,
+  type StatsByKey,
+  type StatsKey,
+} from "@/persistence/types";
 import { describe, expect, it } from "vitest";
 import {
   achievementRewardTotal,
@@ -14,6 +20,8 @@ const CATALOG = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"];
 function emptyStats(): DifficultyStats {
   return {
     gamesPlayed: 0,
+    wins: 0,
+    losses: 0,
     bestMoves: null,
     bestTimeMs: null,
     totalMoves: 0,
@@ -24,13 +32,20 @@ function emptyStats(): DifficultyStats {
 
 function statsWith(
   overrides: Partial<Record<"3" | "6" | "8" | "10", Partial<DifficultyStats>>>,
-): StatsByQuantity {
-  return {
-    "3": { ...emptyStats(), ...overrides["3"] },
-    "6": { ...emptyStats(), ...overrides["6"] },
-    "8": { ...emptyStats(), ...overrides["8"] },
-    "10": { ...emptyStats(), ...overrides["10"] },
-  };
+): StatsByKey {
+  const result = Object.fromEntries(STATS_KEYS.map((key) => [key, emptyStats()])) as StatsByKey;
+
+  for (const quantity of ["3", "6", "8", "10"] as const) {
+    const override = overrides[quantity];
+    if (!override) continue;
+    const merged = { ...emptyStats(), ...override };
+    if (override.wins === undefined && override.gamesPlayed !== undefined) {
+      merged.wins = override.gamesPlayed;
+    }
+    result[`${quantity}-classic-casual` as StatsKey] = merged;
+  }
+
+  return result;
 }
 
 function context(overrides: Partial<AchievementContext> = {}): AchievementContext {
@@ -68,7 +83,16 @@ describe("evaluateAchievements", () => {
 
   it("unlocks perfect and speed runs from history and bests", () => {
     const history: CompletedGame[] = [
-      { pairs: 6, moves: 6, mismatches: 0, timeMs: 5_000, completedAt: 1 },
+      {
+        pairs: 6,
+        mode: "classic",
+        level: "casual",
+        outcome: "win",
+        moves: 6,
+        mismatches: 0,
+        timeMs: 5_000,
+        completedAt: 1,
+      },
     ];
     const unlocked = evaluateAchievements(
       context({ stats: statsWith({ "6": { bestTimeMs: 5_000 } }), history }),

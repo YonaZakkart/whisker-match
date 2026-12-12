@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { MAX_HISTORY, createEmptyStats, recordCompletedGame } from "./stats";
+import { MAX_HISTORY, createEmptyStats, recordCompletedGame, winRate } from "./stats";
 import type { CompletedGame } from "./types";
 
-function run(moves: number, timeMs: number, totalPairs = 6) {
-  return { moves, timeMs, totalPairs };
+function run(moves: number, timeMs: number, totalPairs = 6, outcome: "win" | "loss" = "win") {
+  return {
+    moves,
+    timeMs,
+    totalPairs,
+    mode: "classic" as const,
+    level: "casual" as const,
+    outcome,
+  };
 }
 
 describe("recordCompletedGame", () => {
@@ -12,6 +19,8 @@ describe("recordCompletedGame", () => {
 
     expect(result.stats).toEqual({
       gamesPlayed: 1,
+      wins: 1,
+      losses: 0,
       bestMoves: 12,
       bestTimeMs: 45_000,
       totalMoves: 12,
@@ -21,6 +30,9 @@ describe("recordCompletedGame", () => {
     expect(result.history).toHaveLength(1);
     expect(result.history[0]).toMatchObject({
       pairs: 6,
+      mode: "classic",
+      level: "casual",
+      outcome: "win",
       moves: 12,
       mismatches: 6,
       timeMs: 45_000,
@@ -35,6 +47,8 @@ describe("recordCompletedGame", () => {
 
     expect(second.stats).toEqual({
       gamesPlayed: 2,
+      wins: 2,
+      losses: 0,
       bestMoves: 12,
       bestTimeMs: 45_000,
       totalMoves: 30,
@@ -85,6 +99,8 @@ describe("recordCompletedGame", () => {
 
     expect(previous).toEqual({
       gamesPlayed: 0,
+      wins: 0,
+      losses: 0,
       bestMoves: null,
       bestTimeMs: null,
       totalMoves: 0,
@@ -99,5 +115,26 @@ describe("recordCompletedGame", () => {
 
     expect(result.stats.totalMismatches).toBe(0);
     expect(result.history[0].mismatches).toBe(0);
+  });
+
+  it("counts a loss without setting personal bests", () => {
+    const result = recordCompletedGame(createEmptyStats(), [], run(8, 10_000, 6, "loss"));
+
+    expect(result.stats).toMatchObject({
+      gamesPlayed: 1,
+      wins: 0,
+      losses: 1,
+      bestMoves: null,
+      bestTimeMs: null,
+      totalMismatches: 2,
+    });
+    expect(result.isBestMoves).toBe(false);
+    expect(result.isBestTime).toBe(false);
+    expect(result.history[0].outcome).toBe("loss");
+  });
+
+  it("computes the win rate", () => {
+    expect(winRate({ ...createEmptyStats(), wins: 3, losses: 1 })).toBe(0.75);
+    expect(winRate(createEmptyStats())).toBeNull();
   });
 });

@@ -1,4 +1,6 @@
-import { QUANTITIES, QUANTITY_IDS, type QuantityId } from "@/game";
+import { QUANTITIES, QUANTITY_IDS, type QuantityId, getModeRules, statsKey } from "@/game";
+import { winRate } from "@/persistence/stats";
+import type { StatsKey } from "@/persistence/types";
 import { gameStore } from "@/store/gameStore";
 import { formatDuration } from "@/utils/format";
 import type { Component } from "solid-js";
@@ -7,15 +9,44 @@ import { For, Show } from "solid-js";
 const GAME_MODES = ["classic", "marathon", "perfectionist"] as const;
 const GAME_LEVELS = ["casual", "challenge"] as const;
 
+const percent = (value: number | null) => (value === null ? "—" : `${Math.round(value * 100)}%`);
+
 export const PlayScreen: Component = () => {
   const selected = () => gameStore.quantity();
-  const record = () => gameStore.stats[selected()];
+  const record = () =>
+    gameStore.stats[statsKey(selected(), gameStore.mode(), gameStore.level()) as StatsKey];
+  const rules = () =>
+    getModeRules(gameStore.mode(), gameStore.level(), QUANTITIES[selected()].pairs);
 
   const quantityLabel = (id: QuantityId) =>
     gameStore.t("quantity.summary", {
       pairs: QUANTITIES[id].pairs,
       cards: QUANTITIES[id].cards,
     });
+
+  const ruleText = () => {
+    const current = rules();
+
+    if (current.timeLimitMs !== null) {
+      return gameStore.t("play.timeLimit", { time: formatDuration(current.timeLimitMs) });
+    }
+    if (current.moveTimeLimitMs !== null) {
+      return gameStore.t("play.moveLimit", {
+        seconds: Math.round(current.moveTimeLimitMs / 1000),
+      });
+    }
+    if (current.mistakeLimit !== null && current.consecutiveMistakeLimit !== null) {
+      return gameStore.t("play.mistakeStreak", {
+        count: current.mistakeLimit,
+        streak: current.consecutiveMistakeLimit,
+      });
+    }
+    if (current.mistakeLimit !== null) {
+      return gameStore.t("play.mistakeLimit", { count: current.mistakeLimit });
+    }
+
+    return gameStore.t("play.noLimits");
+  };
 
   return (
     <section class="panel panel--play" aria-labelledby="play-title">
@@ -69,24 +100,17 @@ export const PlayScreen: Component = () => {
         <div class="play-options">
           <For each={GAME_MODES}>
             {(mode) => {
-              const active = () => mode === "classic";
-              const disabled = mode !== "classic";
+              const active = () => gameStore.mode() === mode;
 
               return (
                 <button
                   type="button"
                   class="play-option"
-                  classList={{
-                    "play-option--active": active(),
-                    "play-option--disabled": disabled,
-                  }}
+                  classList={{ "play-option--active": active() }}
                   aria-pressed={active()}
-                  aria-disabled={disabled}
+                  onClick={() => gameStore.selectMode(mode)}
                 >
                   <span class="play-option__label">{gameStore.t(`gameMode.${mode}`)}</span>
-                  <span class="play-option__meta">
-                    {disabled ? gameStore.t("play.comingSoon") : ""}
-                  </span>
                 </button>
               );
             }}
@@ -99,29 +123,27 @@ export const PlayScreen: Component = () => {
         <div class="play-options">
           <For each={GAME_LEVELS}>
             {(level) => {
-              const active = () => level === "casual";
-              const disabled = level !== "casual";
+              const active = () => gameStore.level() === level;
 
               return (
                 <button
                   type="button"
                   class="play-option"
-                  classList={{
-                    "play-option--active": active(),
-                    "play-option--disabled": disabled,
-                  }}
+                  classList={{ "play-option--active": active() }}
                   aria-pressed={active()}
-                  aria-disabled={disabled}
+                  onClick={() => gameStore.selectLevel(level)}
                 >
                   <span class="play-option__label">{gameStore.t(`gameLevel.${level}`)}</span>
-                  <span class="play-option__meta">
-                    {disabled ? gameStore.t("play.comingSoon") : ""}
-                  </span>
                 </button>
               );
             }}
           </For>
         </div>
+      </section>
+
+      <section class="play-section" aria-labelledby="rules-title">
+        <h2 id="rules-title">{gameStore.t("play.rules")}</h2>
+        <p class="play-rules">{ruleText()}</p>
       </section>
 
       <article class="play-record">
@@ -130,6 +152,18 @@ export const PlayScreen: Component = () => {
           <div>
             <dt>{gameStore.t("stats.gamesCompleted")}</dt>
             <dd>{record().gamesPlayed}</dd>
+          </div>
+          <div>
+            <dt>{gameStore.t("stats.wins")}</dt>
+            <dd>{record().wins}</dd>
+          </div>
+          <div>
+            <dt>{gameStore.t("stats.losses")}</dt>
+            <dd>{record().losses}</dd>
+          </div>
+          <div>
+            <dt>{gameStore.t("stats.winRate")}</dt>
+            <dd>{percent(winRate(record()))}</dd>
           </div>
           <div>
             <dt>{gameStore.t("menu.bestMoves")}</dt>

@@ -25,6 +25,8 @@ describe("local persistence", () => {
     expect(data.version).toBe(STORAGE_VERSION);
     expect(data.settings).toEqual({
       quantity: "6",
+      mode: "classic",
+      level: "casual",
       cardBackId: "classic",
       backgroundPackId: "whisker-den",
       language: "en",
@@ -32,16 +34,20 @@ describe("local persistence", () => {
     });
     expect(data.activeGame).toBeNull();
     expect(data.collection).toEqual({ ownedPairIds: [], pawprints: 0 });
-    expect(data.stats["3"]).toEqual({
+    expect(data.stats["3-classic-casual"]).toEqual({
       gamesPlayed: 0,
+      wins: 0,
+      losses: 0,
       bestMoves: null,
       bestTimeMs: null,
       totalMoves: 0,
       totalMismatches: 0,
       totalTimeMs: 0,
     });
-    expect(data.stats["8"]).toEqual({
+    expect(data.stats["8-classic-casual"]).toEqual({
       gamesPlayed: 0,
+      wins: 0,
+      losses: 0,
       bestMoves: null,
       bestTimeMs: null,
       totalMoves: 0,
@@ -58,42 +64,44 @@ describe("local persistence", () => {
       ...base,
       settings: { ...base.settings, cardBackId: "black" },
       stats: {
-        "3": {
+        ...base.stats,
+        "3-classic-casual": {
           gamesPlayed: 3,
+          wins: 3,
+          losses: 0,
           bestMoves: 8,
           bestTimeMs: 21_000,
           totalMoves: 30,
           totalMismatches: 12,
           totalTimeMs: 90_000,
         },
-        "6": {
+        "6-classic-casual": {
           gamesPlayed: 1,
+          wins: 1,
+          losses: 0,
           bestMoves: 4,
           bestTimeMs: 9_500,
           totalMoves: 4,
           totalMismatches: 0,
           totalTimeMs: 9_500,
         },
-        "8": {
+        "8-classic-casual": {
           gamesPlayed: 2,
+          wins: 1,
+          losses: 1,
           bestMoves: 16,
           bestTimeMs: 64_000,
           totalMoves: 34,
           totalMismatches: 18,
           totalTimeMs: 140_000,
         },
-        "10": {
-          gamesPlayed: 0,
-          bestMoves: null,
-          bestTimeMs: null,
-          totalMoves: 0,
-          totalMismatches: 0,
-          totalTimeMs: 0,
-        },
       },
       history: [
         {
           pairs: 3,
+          mode: "classic",
+          level: "casual",
+          outcome: "win",
           moves: 3,
           mismatches: 0,
           timeMs: 21_000,
@@ -105,6 +113,8 @@ describe("local persistence", () => {
       counters: { exchangesMade: 2 },
       activeGame: {
         quantity: "3",
+        mode: "classic",
+        level: "casual",
         state,
         elapsedMs: 12_345,
         savedAt: 1_700_000_000_000,
@@ -208,15 +218,17 @@ describe("local persistence", () => {
 
     expect(data.version).toBe(STORAGE_VERSION);
     expect(data.settings.language).toBe("es");
-    expect(data.stats["3"]).toEqual({
+    expect(data.stats["3-classic-casual"]).toEqual({
       gamesPlayed: 2,
+      wins: 2,
+      losses: 0,
       bestMoves: 10,
       bestTimeMs: 30_000,
       totalMoves: 0,
       totalMismatches: 0,
       totalTimeMs: 0,
     });
-    expect(data.stats["8"].bestMoves).toBe(16);
+    expect(data.stats["8-classic-casual"].bestMoves).toBe(16);
     expect(data.history).toEqual([]);
     expect(data.collection).toEqual({ ownedPairIds: ["1"], pawprints: 2 });
     expect(data.achievements).toEqual({ unlockedIds: [] });
@@ -318,14 +330,16 @@ describe("local persistence", () => {
     expect(data.version).toBe(STORAGE_VERSION);
     expect(data.settings).toEqual({
       quantity: "3",
+      mode: "classic",
+      level: "casual",
       cardBackId: "classic",
       backgroundPackId: "whisker-den",
       language: "en",
       hiddenPairIds: [],
     });
-    expect(data.stats["3"].gamesPlayed).toBe(2);
-    expect(data.stats["6"].bestMoves).toBe(12);
-    expect(data.stats["8"].gamesPlayed).toBe(0);
+    expect(data.stats["3-classic-casual"].gamesPlayed).toBe(2);
+    expect(data.stats["6-classic-casual"].bestMoves).toBe(12);
+    expect(data.stats["8-classic-casual"].gamesPlayed).toBe(0);
     expect(data.collection).toEqual({ ownedPairIds: [], pawprints: 0 });
   });
 
@@ -414,7 +428,7 @@ describe("local persistence", () => {
 
     expect(data.collection).toEqual({ ownedPairIds: [], pawprints: 0 });
     expect(data.settings.quantity).toBe("3");
-    expect(data.stats["3"].gamesPlayed).toBe(2);
+    expect(data.stats["3-classic-casual"].gamesPlayed).toBe(2);
   });
 
   it("rejects duplicate or empty owned ids", () => {
@@ -488,6 +502,8 @@ describe("local persistence", () => {
 
     expect(loadData().settings).toEqual({
       quantity: "6",
+      mode: "classic",
+      level: "casual",
       cardBackId: "classic",
       backgroundPackId: "whisker-den",
       language: "en",
@@ -517,8 +533,8 @@ describe("local persistence", () => {
     const data = loadData();
 
     expect(data.activeGame).toBeNull();
-    expect(data.stats["3"].gamesPlayed).toBe(2);
-    expect(data.stats["3"].bestMoves).toBe(10);
+    expect(data.stats["3-classic-casual"].gamesPlayed).toBe(2);
+    expect(data.stats["3-classic-casual"].bestMoves).toBe(10);
   });
 
   it("replaces malformed nested stats with safe values", () => {
@@ -534,8 +550,10 @@ describe("local persistence", () => {
       }),
     );
 
-    expect(loadData().stats["3"]).toEqual({
+    expect(loadData().stats["3-classic-casual"]).toEqual({
       gamesPlayed: 0,
+      wins: 0,
+      losses: 0,
       bestMoves: null,
       bestTimeMs: null,
       totalMoves: 0,

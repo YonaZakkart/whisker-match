@@ -1,4 +1,5 @@
-import type { CompletedGame, DifficultyStats } from "./types";
+import type { GameLevelId, GameModeId } from "@/game";
+import type { CompletedGame, DifficultyStats, GameOutcome } from "./types";
 
 /** Maximum number of completed games kept in the local history. */
 export const MAX_HISTORY = 20;
@@ -7,6 +8,9 @@ export interface CompletedGameInput {
   moves: number;
   timeMs: number;
   totalPairs: number;
+  mode: GameModeId;
+  level: GameLevelId;
+  outcome: GameOutcome;
   completedAt?: number;
 }
 
@@ -20,6 +24,8 @@ export interface CompletedGameRecord {
 export function createEmptyStats(): DifficultyStats {
   return {
     gamesPlayed: 0,
+    wins: 0,
+    losses: 0,
     bestMoves: null,
     bestTimeMs: null,
     totalMoves: 0,
@@ -28,27 +34,25 @@ export function createEmptyStats(): DifficultyStats {
   };
 }
 
-/**
- * Records a completed game without mutating the previous stats or history.
- * Records are only replaced when the new run is strictly better, and the
- * bounded history keeps the newest entries first.
- */
 export function recordCompletedGame(
   stats: DifficultyStats,
   history: CompletedGame[],
   input: CompletedGameInput,
 ): CompletedGameRecord {
-  const safeMoves = Math.max(1, Math.round(input.moves));
-  const safeTime = Math.max(0, Math.round(input.timeMs));
-  const safePairs = Math.max(1, Math.round(input.totalPairs));
-  // A completed game has one successful move per pair; the rest are mismatches.
+  const safePairs = Math.max(1, Math.floor(input.totalPairs));
+  const safeMoves = Math.max(1, Math.floor(input.moves));
+  const safeTime = Math.max(0, input.timeMs);
   const safeMismatches = Math.max(0, safeMoves - safePairs);
+  const isWin = input.outcome === "win";
 
-  const isBestMoves = stats.bestMoves === null || safeMoves < stats.bestMoves;
-  const isBestTime = stats.bestTimeMs === null || safeTime < stats.bestTimeMs;
+  // A lost game never sets a personal best; it only counts toward the totals.
+  const isBestMoves = isWin && (stats.bestMoves === null || safeMoves < stats.bestMoves);
+  const isBestTime = isWin && (stats.bestTimeMs === null || safeTime < stats.bestTimeMs);
 
   const nextStats: DifficultyStats = {
     gamesPlayed: stats.gamesPlayed + 1,
+    wins: stats.wins + (isWin ? 1 : 0),
+    losses: stats.losses + (isWin ? 0 : 1),
     bestMoves: isBestMoves ? safeMoves : stats.bestMoves,
     bestTimeMs: isBestTime ? safeTime : stats.bestTimeMs,
     totalMoves: stats.totalMoves + safeMoves,
@@ -58,6 +62,9 @@ export function recordCompletedGame(
 
   const entry: CompletedGame = {
     pairs: safePairs,
+    mode: input.mode,
+    level: input.level,
+    outcome: input.outcome,
     moves: safeMoves,
     mismatches: safeMismatches,
     timeMs: safeTime,
@@ -67,4 +74,11 @@ export function recordCompletedGame(
   const nextHistory = [entry, ...history].slice(0, MAX_HISTORY);
 
   return { stats: nextStats, history: nextHistory, isBestMoves, isBestTime };
+}
+
+/** Wins / (wins + losses), or null when the combination cannot lose yet. */
+export function winRate(stats: DifficultyStats): number | null {
+  const total = stats.wins + stats.losses;
+
+  return total === 0 ? null : stats.wins / total;
 }

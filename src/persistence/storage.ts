@@ -10,11 +10,15 @@ import {
 } from "@/content";
 import {
   type CardState,
+  type GameLevelId,
+  type GameModeId,
   type GamePhase,
   type GameState,
   QUANTITIES,
   QUANTITY_IDS,
   type QuantityId,
+  isGameLevelId,
+  isGameModeId,
   isQuantityId,
 } from "@/game";
 import { DEFAULT_LANGUAGE, type Language, isLanguage } from "@/i18n";
@@ -26,8 +30,10 @@ import {
   type DifficultyStats,
   type PersistedData,
   type PersistedGame,
+  STATS_KEYS,
   STORAGE_VERSION,
-  type StatsByQuantity,
+  type StatsByKey,
+  type StatsKey,
 } from "./types";
 
 export const STORAGE_KEY = "whisker-match:save";
@@ -73,18 +79,28 @@ function parseQuantity(value: unknown): QuantityId {
   return parseQuantityOrNull(value) ?? "6";
 }
 
+function parseMode(value: unknown): GameModeId {
+  return isGameModeId(value) ? value : "classic";
+}
+
+function parseLevel(value: unknown): GameLevelId {
+  return isGameLevelId(value) ? value : "casual";
+}
+
 export function createDefaultData(
   quantity: QuantityId = "6",
   language: Language = DEFAULT_LANGUAGE,
 ): PersistedData {
   const stats = Object.fromEntries(
-    QUANTITY_IDS.map((id) => [id, createEmptyStats()]),
-  ) as StatsByQuantity;
+    STATS_KEYS.map((key) => [key, createEmptyStats()]),
+  ) as StatsByKey;
 
   return {
     version: STORAGE_VERSION,
     settings: {
       quantity,
+      mode: "classic",
+      level: "casual",
       cardBackId: DEFAULT_CARD_BACK_ID,
       backgroundPackId: DEFAULT_BACKGROUND_PACK_ID,
       language,
@@ -162,6 +178,7 @@ function parsePersistedData(value: unknown, defaultLanguage: Language): Persiste
       value.version !== 5 &&
       value.version !== 6 &&
       value.version !== 7 &&
+      value.version !== 8 &&
       value.version !== STORAGE_VERSION)
   ) {
     return null;
@@ -175,12 +192,15 @@ function parsePersistedData(value: unknown, defaultLanguage: Language): Persiste
     value.version === 5 ||
     value.version === 6 ||
     value.version === 7 ||
+    value.version === 8 ||
     value.version === STORAGE_VERSION;
 
   return {
     version: STORAGE_VERSION,
     settings: {
       quantity: parseQuantity(settings.quantity ?? settings.difficulty),
+      mode: parseMode(settings.mode),
+      level: parseLevel(settings.level),
       cardBackId: parseCardBackId(settings.cardBackId),
       backgroundPackId: isBackgroundPackId(settings.backgroundPackId)
         ? settings.backgroundPackId
@@ -269,21 +289,36 @@ function parseHiddenPairIds(value: unknown): string[] {
   return result;
 }
 
-function parseStats(value: unknown, fallback: StatsByQuantity): StatsByQuantity {
+function parseStats(value: unknown, fallback: StatsByKey): StatsByKey {
   const result = cloneStats(fallback);
   if (!isRecord(value)) return result;
 
-  for (const id of QUANTITY_IDS) {
-    const legacyKey = LEGACY_QUANTITY_KEYS[id];
-    const rawStats = isRecord(value[id])
-      ? value[id]
+  for (const key of STATS_KEYS) {
+    const rawStats = value[key];
+    if (isRecord(rawStats)) {
+      result[key] = parseDifficultyStats(rawStats, fallback[key]);
+    }
+  }
+
+  // v8 stored stats per quantity; migrate them to classic/casual as wins.
+  for (const quantity of QUANTITY_IDS) {
+    const key = `${quantity}-classic-casual` as StatsKey;
+    if (isRecord(value[key])) continue;
+
+    const legacyKey = LEGACY_QUANTITY_KEYS[quantity];
+    const legacy = isRecord(value[quantity])
+      ? value[quantity]
       : legacyKey && isRecord(value[legacyKey])
         ? value[legacyKey]
         : undefined;
+    if (!isRecord(legacy)) continue;
 
-    if (isRecord(rawStats)) {
-      result[id] = parseDifficultyStats(rawStats, fallback[id]);
-    }
+    const parsed = parseDifficultyStats(legacy, fallback[key]);
+    result[key] = {
+      ...parsed,
+      wins: isNonNegativeInteger(legacy.wins) ? legacy.wins : parsed.gamesPlayed,
+      losses: isNonNegativeInteger(legacy.losses) ? legacy.losses : 0,
+    };
   }
 
   return result;
@@ -313,6 +348,8 @@ function parseDifficultyStats(
 
   return {
     gamesPlayed: isNonNegativeInteger(value.gamesPlayed) ? value.gamesPlayed : fallback.gamesPlayed,
+    wins: isNonNegativeInteger(value.wins) ? value.wins : fallback.wins,
+    losses: isNonNegativeInteger(value.losses) ? value.losses : fallback.losses,
     bestMoves,
     bestTimeMs,
     totalMoves: isNonNegativeInteger(value.totalMoves) ? value.totalMoves : fallback.totalMoves,
@@ -338,6 +375,9 @@ function parseHistory(value: unknown): CompletedGame[] {
 
     history.push({
       pairs,
+      mode: isGameModeId(entry.mode) ? entry.mode : "classic",
+      level: isGameLevelId(entry.level) ? entry.level : "casual",
+      outcome: entry.outcome === "loss" ? "loss" : "win",
       moves: entry.moves,
       mismatches: entry.mismatches,
       timeMs: entry.timeMs,
@@ -398,7 +438,14 @@ function parseActiveGame(value: unknown): PersistedGame | null {
   const state = parseGameState(value.state);
 
   // A finished or mid-mismatch board is never persisted; a saved one is corrupt or stale.
-  if (!state || state.phase === "completed" || state.phase === "resolving") return null;
+  if (
+    !state ||
+    state.phase === "completed" ||
+    state.phase === "resolving" ||
+    state.phase === "lost"
+  ) {
+    return null;
+  }
 
   if (state.totalPairs !== QUANTITIES[quantity].pairs) {
     return null;
@@ -406,6 +453,8 @@ function parseActiveGame(value: unknown): PersistedGame | null {
 
   return {
     quantity,
+    mode: parseMode(value.mode),
+    level: parseLevel(value.level),
     state,
     elapsedMs: isNonNegativeNumber(value.elapsedMs) ? value.elapsedMs : 0,
     savedAt: isNonNegativeNumber(value.savedAt) ? value.savedAt : Date.now(),
@@ -532,11 +581,15 @@ function parseGameState(value: unknown): GameState | null {
     moves: value.moves,
     matchedPairs: value.matchedPairs,
     totalPairs: value.totalPairs,
+    mismatches: isNonNegativeInteger(value.mismatches) ? value.mismatches : 0,
+    consecutiveMismatches: isNonNegativeInteger(value.consecutiveMismatches)
+      ? value.consecutiveMismatches
+      : 0,
   };
 }
 
-function cloneStats(stats: StatsByQuantity): StatsByQuantity {
-  return Object.fromEntries(QUANTITY_IDS.map((id) => [id, { ...stats[id] }])) as StatsByQuantity;
+function cloneStats(stats: StatsByKey): StatsByKey {
+  return Object.fromEntries(STATS_KEYS.map((key) => [key, { ...stats[key] }])) as StatsByKey;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -545,7 +598,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isGamePhase(value: unknown): value is GamePhase {
   return (
-    value === "idle" || value === "oneSelected" || value === "resolving" || value === "completed"
+    value === "idle" ||
+    value === "oneSelected" ||
+    value === "resolving" ||
+    value === "completed" ||
+    value === "lost"
   );
 }
 
