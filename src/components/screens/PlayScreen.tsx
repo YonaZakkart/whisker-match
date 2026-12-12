@@ -1,4 +1,5 @@
-import { QUANTITIES, QUANTITY_IDS, type QuantityId } from "@/game";
+import { QUANTITIES, QUANTITY_IDS, type QuantityId, statsKey } from "@/game";
+import type { StatsKey } from "@/persistence/types";
 import { gameStore } from "@/store/gameStore";
 import { formatDuration } from "@/utils/format";
 import type { Component } from "solid-js";
@@ -9,7 +10,8 @@ const GAME_LEVELS = ["casual", "challenge"] as const;
 
 export const PlayScreen: Component = () => {
   const selected = () => gameStore.quantity();
-  const record = () => gameStore.stats[selected()];
+  const record = () =>
+    gameStore.stats[statsKey(selected(), gameStore.mode(), gameStore.level()) as StatsKey];
 
   const quantityLabel = (id: QuantityId) =>
     gameStore.t("quantity.summary", {

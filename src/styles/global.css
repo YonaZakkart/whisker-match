@@ -1265,6 +1265,88 @@ button {
   white-space: nowrap;
 }
 
+.stats-global {
+  padding: clamp(0.75rem, 2vw, 1rem);
+  border: 2px solid rgba(74, 44, 22, 0.85);
+  border-radius: 8px;
+  background: rgba(15, 9, 5, 0.3);
+  text-align: center;
+}
+
+.stats-global h2 {
+  margin: 0;
+  color: var(--accent-glow);
+  font-family: var(--font-display);
+  font-size: clamp(0.55rem, 1.5vw, 0.66rem);
+  text-transform: uppercase;
+}
+
+.stats-global__value {
+  margin: 0.3rem 0 0;
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 3vw, 1.5rem);
+}
+
+.stats-global__hint {
+  margin: 0.3rem 0 0;
+  color: rgba(255, 243, 214, 0.8);
+  font-size: 0.9rem;
+}
+
+.stats-table-wrap {
+  overflow-x: auto;
+}
+
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.stats-table th,
+.stats-table td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid rgba(255, 243, 214, 0.15);
+  text-align: left;
+}
+
+.stats-table thead th {
+  color: rgba(255, 243, 214, 0.7);
+  font-family: var(--font-display);
+  font-size: clamp(0.42rem, 1.1vw, 0.5rem);
+  text-transform: uppercase;
+}
+
+.stats-table tbody th {
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: clamp(0.42rem, 1.1vw, 0.5rem);
+  text-transform: uppercase;
+}
+
+.stats-table td {
+  color: rgba(255, 243, 214, 0.9);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-recent__mode {
+  color: rgba(255, 243, 214, 0.8);
+  font-size: 0.9rem;
+}
+
+.stats-recent__outcome {
+  color: #a8e09b;
+  font-family: var(--font-display);
+  font-size: clamp(0.42rem, 1.1vw, 0.5rem);
+  text-transform: uppercase;
+}
+
+.stats-recent__outcome--loss {
+  color: #ffb09a;
+}
+
 /* Achievements */
 .panel--achievements {
   width: min(100%, 760px);

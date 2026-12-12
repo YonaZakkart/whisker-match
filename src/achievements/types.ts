@@ -1,9 +1,9 @@
 import type { CollectionState } from "@/collection";
-import type { AchievementCounters, CompletedGame, StatsByQuantity } from "@/persistence/types";
+import type { AchievementCounters, CompletedGame, StatsByKey } from "@/persistence/types";
 import type { AchievementId } from "./ids";
 
 export interface AchievementContext {
-  stats: StatsByQuantity;
+  stats: StatsByKey;
   collection: CollectionState;
   history: CompletedGame[];
   counters: AchievementCounters;

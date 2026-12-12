@@ -1,10 +1,9 @@
-import type { QuantityId } from "@/game";
+import { GAME_LEVEL_IDS, GAME_MODE_IDS, type QuantityId, statsKey } from "@/game";
+import { STATS_KEYS, type StatsKey } from "@/persistence/types";
 import type { AchievementContext, AchievementDefinition, AchievementProgress } from "./types";
 
 /** A board finished faster than this grants the speed achievement. */
 export const SPEED_RUN_MS = 90_000;
-
-const QUANTITY_KEYS: readonly QuantityId[] = ["3", "6", "8", "10"];
 
 function numeric(value: number, target: number): AchievementProgress {
   const safeTarget = Math.max(1, target);
@@ -16,7 +15,7 @@ function binary(condition: boolean): AchievementProgress {
 }
 
 function totalGames(context: AchievementContext): number {
-  return QUANTITY_KEYS.reduce((total, id) => total + context.stats[id].gamesPlayed, 0);
+  return STATS_KEYS.reduce((total, key) => total + context.stats[key].gamesPlayed, 0);
 }
 
 function ownedCount(context: AchievementContext): number {
@@ -29,14 +28,18 @@ function hasPerfectGame(context: AchievementContext): boolean {
 }
 
 function hasFastGame(context: AchievementContext, ms: number): boolean {
-  return QUANTITY_KEYS.some((id) => {
-    const stats = context.stats[id];
+  return STATS_KEYS.some((key) => {
+    const stats = context.stats[key];
     return stats.bestTimeMs !== null && stats.bestTimeMs < ms;
   });
 }
 
-function cleared(context: AchievementContext, id: QuantityId): boolean {
-  return context.stats[id].gamesPlayed >= 1;
+function cleared(context: AchievementContext, quantity: QuantityId): boolean {
+  return GAME_MODE_IDS.some((mode) =>
+    GAME_LEVEL_IDS.some(
+      (level) => context.stats[statsKey(quantity, mode, level) as StatsKey].gamesPlayed >= 1,
+    ),
+  );
 }
 
 export const ACHIEVEMENTS: readonly AchievementDefinition[] = [
@@ -50,25 +53,25 @@ export const ACHIEVEMENTS: readonly AchievementDefinition[] = [
     id: "pairs-3-clear",
     reward: 1,
     isUnlocked: (context) => cleared(context, "3"),
-    progress: (context) => numeric(context.stats["3"].gamesPlayed, 1),
+    progress: (context) => numeric(cleared(context, "3") ? 1 : 0, 1),
   },
   {
     id: "pairs-6-clear",
     reward: 1,
     isUnlocked: (context) => cleared(context, "6"),
-    progress: (context) => numeric(context.stats["6"].gamesPlayed, 1),
+    progress: (context) => numeric(cleared(context, "6") ? 1 : 0, 1),
   },
   {
     id: "pairs-8-clear",
     reward: 2,
     isUnlocked: (context) => cleared(context, "8"),
-    progress: (context) => numeric(context.stats["8"].gamesPlayed, 1),
+    progress: (context) => numeric(cleared(context, "8") ? 1 : 0, 1),
   },
   {
     id: "pairs-10-clear",
     reward: 3,
     isUnlocked: (context) => cleared(context, "10"),
-    progress: (context) => numeric(context.stats["10"].gamesPlayed, 1),
+    progress: (context) => numeric(cleared(context, "10") ? 1 : 0, 1),
   },
   {
     id: "perfect-run",
