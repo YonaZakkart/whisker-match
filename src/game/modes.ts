@@ -2,11 +2,13 @@ import type { QuantityId } from "./quantities";
 
 export type GameModeId = "classic" | "marathon" | "perfectionist";
 export type GameLevelId = "casual" | "challenge";
+export type RivalId = "bot" | "friend";
 
 export type LossReason = "time" | "move-time" | "mistakes" | "consecutive";
 
 export const GAME_MODE_IDS: readonly GameModeId[] = ["classic", "marathon", "perfectionist"];
 export const GAME_LEVEL_IDS: readonly GameLevelId[] = ["casual", "challenge"];
+export const RIVAL_IDS: readonly RivalId[] = ["bot", "friend"];
 
 export function isGameModeId(value: unknown): value is GameModeId {
   return value === "classic" || value === "marathon" || value === "perfectionist";
@@ -14,6 +16,10 @@ export function isGameModeId(value: unknown): value is GameModeId {
 
 export function isGameLevelId(value: unknown): value is GameLevelId {
   return value === "casual" || value === "challenge";
+}
+
+export function isRivalId(value: unknown): value is RivalId {
+  return value === "bot" || value === "friend";
 }
 
 export interface ModeRules {
@@ -78,6 +84,15 @@ export function getModeRules(mode: GameModeId, level: GameLevelId, pairs: number
 /** Classic never loses; Marathon and Perfectionist can end in a loss. */
 export function modeCanLose(mode: GameModeId): boolean {
   return mode !== "classic";
+}
+
+/** Multiplayer has no defeat: the friend challenge passes the turn on a slow move. */
+export function getMultiplayerRules(rival: RivalId, level: GameLevelId): ModeRules {
+  if (rival === "friend" && level === "challenge") {
+    return { ...NO_RULES, moveTimeLimitMs: MARATHON_MOVE_MS };
+  }
+
+  return NO_RULES;
 }
 
 export function statsKey(quantity: QuantityId, mode: GameModeId, level: GameLevelId): string {

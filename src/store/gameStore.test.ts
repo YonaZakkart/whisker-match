@@ -204,7 +204,7 @@ describe("game store session flow", () => {
     expect(document.documentElement.lang).toBe("es");
 
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-    expect(saved.version).toBe(9);
+    expect(saved.version).toBe(10);
     expect(saved.settings.language).toBe("es");
 
     vi.resetModules();
@@ -497,6 +497,45 @@ describe("game store session flow", () => {
     vi.advanceTimersByTime(69_000 + 300);
 
     expect(store.savedGame()).toBeNull();
+  });
+
+  it("passes the turn to the bot after a mismatch", async () => {
+    const store = await loadStore();
+    store.startGame("3", "classic", "casual", 2, "bot");
+
+    const hidden = store.game.cards.filter((card) => card.state === "hidden");
+    const first = hidden[0];
+    const second = hidden.find((card) => card.pairId !== first.pairId);
+    if (!second) throw new Error("Expected a mismatching card");
+
+    store.selectCard(first.id);
+    store.selectCard(second.id);
+    expect(store.game.currentPlayer).toBe(2);
+
+    vi.advanceTimersByTime(MISMATCH_DELAY_MS + 700 + 500 + 100);
+    expect(store.game.moves).toBeGreaterThan(1);
+  });
+
+  it("passes the turn on a friend challenge timeout", async () => {
+    const store = await loadStore();
+    store.startGame("3", "classic", "challenge", 2, "friend");
+    const first = store.game.cards.find((card) => card.state === "hidden");
+    if (!first) throw new Error("Expected a hidden card");
+
+    store.selectCard(first.id);
+    vi.advanceTimersByTime(4_000 + 100);
+
+    expect(store.game.currentPlayer).toBe(2);
+  });
+
+  it("records a two-player result without touching the single-player stats", async () => {
+    const store = await loadStore();
+    store.startGame("3", "classic", "casual", 2, "friend");
+    completeCurrentGame(store);
+
+    expect(store.game.phase).toBe("completed");
+    expect(store.lastResult()?.outcome).toBe("win");
+    expect(store.stats["3-classic-casual"].gamesPlayed).toBe(0);
   });
 
   it("opens the stats screen and returns to the menu", async () => {

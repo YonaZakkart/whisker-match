@@ -17,9 +17,11 @@ import {
   QUANTITIES,
   QUANTITY_IDS,
   type QuantityId,
+  type RivalId,
   isGameLevelId,
   isGameModeId,
   isQuantityId,
+  isRivalId,
 } from "@/game";
 import { DEFAULT_LANGUAGE, type Language, isLanguage } from "@/i18n";
 import { MAX_HISTORY, createEmptyStats } from "./stats";
@@ -87,6 +89,10 @@ function parseLevel(value: unknown): GameLevelId {
   return isGameLevelId(value) ? value : "casual";
 }
 
+function parseRival(value: unknown): RivalId {
+  return isRivalId(value) ? value : "bot";
+}
+
 export function createDefaultData(
   quantity: QuantityId = "6",
   language: Language = DEFAULT_LANGUAGE,
@@ -101,6 +107,8 @@ export function createDefaultData(
       quantity,
       mode: "classic",
       level: "casual",
+      players: 1,
+      rival: "bot",
       cardBackId: DEFAULT_CARD_BACK_ID,
       backgroundPackId: DEFAULT_BACKGROUND_PACK_ID,
       language,
@@ -179,6 +187,7 @@ function parsePersistedData(value: unknown, defaultLanguage: Language): Persiste
       value.version !== 6 &&
       value.version !== 7 &&
       value.version !== 8 &&
+      value.version !== 9 &&
       value.version !== STORAGE_VERSION)
   ) {
     return null;
@@ -193,6 +202,7 @@ function parsePersistedData(value: unknown, defaultLanguage: Language): Persiste
     value.version === 6 ||
     value.version === 7 ||
     value.version === 8 ||
+    value.version === 9 ||
     value.version === STORAGE_VERSION;
 
   return {
@@ -201,6 +211,8 @@ function parsePersistedData(value: unknown, defaultLanguage: Language): Persiste
       quantity: parseQuantity(settings.quantity ?? settings.difficulty),
       mode: parseMode(settings.mode),
       level: parseLevel(settings.level),
+      players: settings.players === 2 ? 2 : 1,
+      rival: parseRival(settings.rival),
       cardBackId: parseCardBackId(settings.cardBackId),
       backgroundPackId: isBackgroundPackId(settings.backgroundPackId)
         ? settings.backgroundPackId
@@ -455,6 +467,7 @@ function parseActiveGame(value: unknown): PersistedGame | null {
     quantity,
     mode: parseMode(value.mode),
     level: parseLevel(value.level),
+    rival: parseRival(value.rival),
     state,
     elapsedMs: isNonNegativeNumber(value.elapsedMs) ? value.elapsedMs : 0,
     savedAt: isNonNegativeNumber(value.savedAt) ? value.savedAt : Date.now(),
@@ -585,7 +598,19 @@ function parseGameState(value: unknown): GameState | null {
     consecutiveMismatches: isNonNegativeInteger(value.consecutiveMismatches)
       ? value.consecutiveMismatches
       : 0,
+    players: value.players === 2 ? 2 : 1,
+    currentPlayer: value.currentPlayer === 2 ? 2 : 1,
+    scores: parseScores(value.scores),
   };
+}
+
+function parseScores(value: unknown): [number, number] {
+  if (!Array.isArray(value) || value.length < 2) return [0, 0];
+
+  return [
+    isNonNegativeInteger(value[0]) ? value[0] : 0,
+    isNonNegativeInteger(value[1]) ? value[1] : 0,
+  ];
 }
 
 function cloneStats(stats: StatsByKey): StatsByKey {

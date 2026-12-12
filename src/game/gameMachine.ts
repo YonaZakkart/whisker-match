@@ -6,6 +6,7 @@ export function createInitialState(
   pairCount = 6,
   pairIds?: PairId[],
   random: () => number = Math.random,
+  players: 1 | 2 = 1,
 ): GameState {
   const ids = pairIds ?? selectRandomPairIds(pairCount, random);
   const cards = createBoard(pairCount, ids, random);
@@ -19,6 +20,9 @@ export function createInitialState(
     totalPairs: pairCount,
     mismatches: 0,
     consecutiveMismatches: 0,
+    players,
+    currentPlayer: 1,
+    scores: [0, 0],
   };
 }
 
@@ -28,8 +32,10 @@ export function reduce(state: GameState, action: GameAction): GameState {
       return selectCard(state, action.cardId);
     case "RESOLVE_MISMATCH":
       return resolveMismatch(state);
+    case "PASS_TURN":
+      return passTurn(state);
     case "RESET":
-      return createInitialState(state.totalPairs, getPairIds(state));
+      return createInitialState(state.totalPairs, getPairIds(state), Math.random, state.players);
     default:
       return state;
   }
@@ -86,6 +92,8 @@ function selectCard(state: GameState, cardId: CardId): GameState {
     const matchedCards = markMatched(updatedCards, [firstId, cardId]);
     const matchedPairs = state.matchedPairs + 1;
     const completed = matchedPairs === state.totalPairs;
+    const scores: [number, number] = [...state.scores] as [number, number];
+    scores[state.currentPlayer - 1] += 1;
 
     return {
       ...state,
@@ -95,10 +103,14 @@ function selectCard(state: GameState, cardId: CardId): GameState {
       moves: newMoves,
       matchedPairs,
       consecutiveMismatches: 0,
+      scores,
     };
   }
 
   // mismatch
+  const nextPlayer: 1 | 2 =
+    state.players === 2 ? (state.currentPlayer === 1 ? 2 : 1) : state.currentPlayer;
+
   return {
     ...state,
     cards: updatedCards,
@@ -107,6 +119,7 @@ function selectCard(state: GameState, cardId: CardId): GameState {
     moves: newMoves,
     mismatches: state.mismatches + 1,
     consecutiveMismatches: state.consecutiveMismatches + 1,
+    currentPlayer: nextPlayer,
   };
 }
 
@@ -122,6 +135,24 @@ function resolveMismatch(state: GameState): GameState {
     cards: hiddenCards,
     phase: "idle",
     selectedIds: [],
+  };
+}
+
+function passTurn(state: GameState): GameState {
+  if (state.players !== 2 || (state.phase !== "idle" && state.phase !== "oneSelected")) {
+    return state;
+  }
+
+  const hiddenCards = state.cards.map((card) =>
+    state.selectedIds.includes(card.id) ? { ...card, state: "hidden" as const } : card,
+  );
+
+  return {
+    ...state,
+    cards: hiddenCards,
+    phase: "idle",
+    selectedIds: [],
+    currentPlayer: state.currentPlayer === 1 ? 2 : 1,
   };
 }
 
