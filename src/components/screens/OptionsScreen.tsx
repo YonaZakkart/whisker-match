@@ -168,6 +168,25 @@ export const OptionsScreen: Component = () => {
         </div>
       </section>
 
+      <section class="options__section" aria-labelledby="cards-title">
+        <header class="options__section-header">
+          <div>
+            <p class="options__eyebrow">{gameStore.t("options.personalization")}</p>
+            <h2 id="cards-title">{gameStore.t("options.cards")}</h2>
+          </div>
+        </header>
+
+        <p class="options__help">{gameStore.t("options.cardsHelp")}</p>
+
+        <button
+          class="pixel-button pixel-button--ghost"
+          type="button"
+          onClick={() => gameStore.goToCards()}
+        >
+          {gameStore.t("options.cards")}
+        </button>
+      </section>
+
       <section class="options__section" aria-labelledby="background-title">
         <header class="options__section-header">
           <div>

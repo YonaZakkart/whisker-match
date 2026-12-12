@@ -4,7 +4,7 @@ import type { BackgroundPackId, CardBackId } from "@/content";
 import type { GameState, QuantityId } from "@/game";
 import type { Language } from "@/i18n";
 
-export const STORAGE_VERSION = 7 as const;
+export const STORAGE_VERSION = 8 as const;
 
 export interface DifficultyStats {
   gamesPlayed: number;
@@ -42,6 +42,8 @@ export interface GameSettings {
   cardBackId: CardBackId;
   backgroundPackId: BackgroundPackId;
   language: Language;
+  /** Catalog pair ids the player chose to hide from new boards. */
+  hiddenPairIds: string[];
 }
 
 export interface PersistedGame {

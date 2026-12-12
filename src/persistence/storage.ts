@@ -88,6 +88,7 @@ export function createDefaultData(
       cardBackId: DEFAULT_CARD_BACK_ID,
       backgroundPackId: DEFAULT_BACKGROUND_PACK_ID,
       language,
+      hiddenPairIds: [],
     },
     stats,
     history: [],
@@ -160,6 +161,7 @@ function parsePersistedData(value: unknown, defaultLanguage: Language): Persiste
       value.version !== 4 &&
       value.version !== 5 &&
       value.version !== 6 &&
+      value.version !== 7 &&
       value.version !== STORAGE_VERSION)
   ) {
     return null;
@@ -172,6 +174,7 @@ function parsePersistedData(value: unknown, defaultLanguage: Language): Persiste
     value.version === 4 ||
     value.version === 5 ||
     value.version === 6 ||
+    value.version === 7 ||
     value.version === STORAGE_VERSION;
 
   return {
@@ -185,6 +188,7 @@ function parsePersistedData(value: unknown, defaultLanguage: Language): Persiste
       // v1-v3 did not store a language; migrate them to the canonical one.
       language:
         languageAware && isLanguage(settings.language) ? settings.language : DEFAULT_LANGUAGE,
+      hiddenPairIds: parseHiddenPairIds(settings.hiddenPairIds),
     },
     stats: parseStats(value.stats, defaults.stats),
     history: parseHistory(value.history),
@@ -247,6 +251,22 @@ function parseCardBackId(value: unknown): CardBackId {
   }
 
   return DEFAULT_CARD_BACK_ID;
+}
+
+function parseHiddenPairIds(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+
+  const result: string[] = [];
+  const seen = new Set<string>();
+
+  for (const id of value) {
+    if (typeof id !== "string" || id.length === 0 || seen.has(id)) continue;
+
+    seen.add(id);
+    result.push(id);
+  }
+
+  return result;
 }
 
 function parseStats(value: unknown, fallback: StatsByQuantity): StatsByQuantity {
