@@ -2063,10 +2063,6 @@ button {
     font-size: 1.2rem;
   }
 
-  .board--cols-4 {
-    --board-columns: 3;
-  }
-
   .difficulty,
   .option-grid,
   .option-grid--packs,
