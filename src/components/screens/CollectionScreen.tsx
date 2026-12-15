@@ -90,7 +90,7 @@ export const CollectionScreen: Component = () => {
                 )}
               >
                 <div class="collection-card__art">
-                  <img src={card.image} alt="" draggable={false} />
+                  <img src={card.image} alt="" draggable={false} loading="lazy" decoding="async" />
                   <Show when={!owned()}>
                     <span class="collection-card__lock" aria-hidden="true">
                       ?

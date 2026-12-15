@@ -31,6 +31,20 @@ Version 1–9 saves are migrated in place to schema `v10`. Malformed or incompat
 discarded and replaced with safe defaults. The temporary time-of-day preview is
 intentionally not saved.
 
+## Browser and device testing
+
+The v1.0.0 audit records what has actually been exercised; it does not claim a real-browser
+automated suite (there is no E2E runner in the approved stack).
+
+| Area | Coverage |
+| ---- | -------- |
+| Desktop | Evergreen Chrome, Edge, Firefox, and Safari are the target browsers; the production build is played on PC. |
+| Mobile | Evergreen mobile browsers are the target; the game is played on mobile devices at 320–480 px viewports. |
+| Viewports | 320, 360, 480, 768, and desktop widths; boards keep 4 cards per row on phones with cards ≥44 px. |
+| Automated | Vitest + jsdom cover game rules, persistence/migrations, store, and i18n. Real-browser E2E is not part of v1.0.0. |
+| Accessibility | Keyboard operation, visible focus, `aria-live` status, and `prefers-reduced-motion` are part of the manual pass. |
+| Performance | The production JS/CSS payload is roughly 32 kB / 6 kB gzipped; listing artwork loads lazily, and the large social-preview image is never loaded by the app. |
+
 ## Deployment
 
 Vercel is the recommended first host for this Vite app:

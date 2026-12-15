@@ -58,7 +58,13 @@ export const CardsScreen: Component = () => {
                   onClick={() => gameStore.toggleCardHidden(card.pairId)}
                 >
                   <span class="cards-card__art">
-                    <img src={card.image} alt="" draggable={false} />
+                    <img
+                      src={card.image}
+                      alt=""
+                      draggable={false}
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </span>
                   <span class="cards-card__name">{card.name}</span>
                   <span class="cards-card__state">

@@ -48,13 +48,13 @@ export const Card: Component<CardProps> = (props) => {
     >
       <span class="card__inner">
         <span class="card__face card__face--back" aria-hidden="true">
-          <img src={props.cardBackImage} alt="" draggable={false} />
+          <img src={props.cardBackImage} alt="" draggable={false} decoding="async" />
         </span>
 
         <span class="card__face card__face--front" aria-hidden="true">
           <span class="card__art">
             <Show when={cat()?.image}>
-              {(image) => <img src={image()} alt="" draggable={false} />}
+              {(image) => <img src={image()} alt="" draggable={false} decoding="async" />}
             </Show>
           </span>
           <span class="card__name">
