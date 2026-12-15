@@ -106,7 +106,13 @@ export const OptionsScreen: Component = () => {
                   onClick={() => gameStore.selectCardBack(back.id)}
                 >
                   <span class="option-tile__art option-tile__art--card">
-                    <img src={back.image} alt="" draggable={false} />
+                    <img
+                      src={back.image}
+                      alt=""
+                      draggable={false}
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </span>
                   <span class="option-tile__label">{back.name}</span>
                 </button>
@@ -148,7 +154,13 @@ export const OptionsScreen: Component = () => {
                   }}
                 >
                   <span class="option-tile__art option-tile__art--card">
-                    <img src={back.image} alt="" draggable={false} />
+                    <img
+                      src={back.image}
+                      alt=""
+                      draggable={false}
+                      loading="lazy"
+                      decoding="async"
+                    />
                     <Show when={!unlocked()}>
                       <span class="option-tile__lock" aria-hidden="true">
                         ?
@@ -210,7 +222,13 @@ export const OptionsScreen: Component = () => {
                   onClick={() => gameStore.selectBackgroundPack(pack.id)}
                 >
                   <span class="option-tile__art option-tile__art--background">
-                    <img src={pack.images[gameStore.activeTimePeriod()]} alt="" draggable={false} />
+                    <img
+                      src={pack.images[gameStore.activeTimePeriod()]}
+                      alt=""
+                      draggable={false}
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </span>
                   <span class="option-tile__label">{pack.name}</span>
                   <span class="option-tile__meta">{pack.description}</span>

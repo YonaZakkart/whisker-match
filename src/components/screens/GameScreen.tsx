@@ -117,7 +117,8 @@ export const GameScreen: Component = () => {
         </button>
       </header>
 
-      <div class="hud" aria-label={gameStore.t("game.statsLabel")}>
+      <fieldset class="hud">
+        <legend class="visually-hidden">{gameStore.t("game.statsLabel")}</legend>
         <div class="hud__item">
           <span class="hud__label">{gameStore.t("game.moves")}</span>
           <strong>{state.moves}</strong>
@@ -158,7 +159,7 @@ export const GameScreen: Component = () => {
             </strong>
           </div>
         </Show>
-      </div>
+      </fieldset>
 
       <div class="board-frame">
         <Board
@@ -253,6 +254,7 @@ export const GameScreen: Component = () => {
                             : ""
                         }
                         draggable={false}
+                        decoding="async"
                       />
                       <p class="result__reward-text">
                         {gameStore.t(isNew ? "result.rewardNew" : "result.rewardDuplicate")}
