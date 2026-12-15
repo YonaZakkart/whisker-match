@@ -554,6 +554,14 @@ describe("game store session flow", () => {
     expect(store.screen()).toBe("menu");
   });
 
+  it("opens the credits screen and returns to the menu", async () => {
+    const store = await loadStore();
+    store.goToCredits();
+    expect(store.screen()).toBe("credits");
+    store.goToMenu();
+    expect(store.screen()).toBe("menu");
+  });
+
   it("opens the cards screen and toggles hidden cards", async () => {
     const store = await loadStore();
     store.goToCards();

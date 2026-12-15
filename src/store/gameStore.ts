@@ -76,7 +76,8 @@ export type Screen =
   | "options"
   | "collection"
   | "stats"
-  | "achievements";
+  | "achievements"
+  | "credits";
 
 export interface GameResult {
   quantity: QuantityId;
@@ -772,6 +773,10 @@ function goToAchievements() {
   setScreen("achievements");
 }
 
+function goToCredits() {
+  setScreen("credits");
+}
+
 function selectQuantity(nextQuantity: QuantityId) {
   if (!isQuantityId(nextQuantity) || nextQuantity === quantity()) return;
 
@@ -919,6 +924,7 @@ export const gameStore = {
   goToPlay,
   goToCards,
   goToAchievements,
+  goToCredits,
   selectQuantity,
   selectMode,
   selectLevel,
