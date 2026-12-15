@@ -1532,6 +1532,96 @@ button {
   }
 }
 
+/* Credits */
+.panel--credits {
+  width: min(100%, 760px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.9rem, 2.2vw, 1.25rem);
+}
+
+.credits__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.credits__header .pixel-button {
+  min-height: 2.75rem;
+  padding: 0.6rem 0.75rem;
+  font-size: clamp(0.5rem, 1.3vw, 0.58rem);
+}
+
+.credits__title {
+  margin: 0;
+  color: var(--accent-glow);
+  font-family: var(--font-display);
+  font-size: clamp(0.72rem, 2vw, 1rem);
+  line-height: 1.6;
+  text-align: center;
+  text-shadow: 0 2px 0 var(--wood-dark);
+  text-transform: uppercase;
+}
+
+.credits__intro {
+  margin: -0.35rem 0 0;
+  color: rgba(255, 243, 214, 0.85);
+  text-align: center;
+}
+
+.credits__section {
+  padding: clamp(0.75rem, 2vw, 1.1rem);
+  border: 2px solid rgba(74, 44, 22, 0.85);
+  border-radius: 8px;
+  background: rgba(15, 9, 5, 0.3);
+}
+
+.credits__section h2 {
+  margin: 0 0 0.6rem;
+  color: var(--accent-glow);
+  font-family: var(--font-display);
+  font-size: clamp(0.55rem, 1.5vw, 0.66rem);
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.credits__section p {
+  margin: 0.45rem 0 0;
+  color: rgba(255, 243, 214, 0.88);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.credits__links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.credits__link {
+  text-decoration: none;
+}
+
+.credits__byline {
+  color: rgba(255, 243, 214, 0.88);
+  font-size: 1rem;
+}
+
+.credits__inline-link {
+  color: var(--accent-glow);
+  text-underline-offset: 0.15em;
+}
+
+.credits__inline-link:focus-visible {
+  outline: 3px solid var(--accent-glow);
+  outline-offset: 2px;
+}
+
 /* Game top bar + HUD */
 .game__topbar {
   display: flex;
@@ -2015,6 +2105,7 @@ button {
   .collection__header,
   .stats__header,
   .achievements__header,
+  .credits__header,
   .play__header,
   .cards__header {
     flex-wrap: wrap;
@@ -2025,6 +2116,7 @@ button {
   .collection__title,
   .stats__title,
   .achievements__title,
+  .credits__title,
   .play__title,
   .cards__title {
     order: -1;

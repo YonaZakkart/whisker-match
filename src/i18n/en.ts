@@ -21,6 +21,7 @@ export const en = {
   "menu.collection": "Collection",
   "menu.stats": "Statistics",
   "menu.achievements": "Achievements",
+  "menu.credits": "Credits",
   "menu.options": "Options",
   "menu.replaceWarning": "Starting a new board replaces your saved game.",
   "menu.recordsTitle": "{difficulty} records",
@@ -241,6 +242,27 @@ export const en = {
   "achievements.generous.desc": "Exchange pawprints for a cat.",
   "achievements.pawprint-pile.name": "Pawprint Pile",
   "achievements.pawprint-pile.desc": "Hold 10 Lost Pawprints.",
+
+  "credits.title": "Credits",
+  "credits.intro":
+    "A small local memory game about collectible cats — and the people and pictures behind it.",
+  "credits.codeTitle": "Code",
+  "credits.source": "Source code on GitHub",
+  "credits.sourceAria": "Whisker Match source code on GitHub (opens in a new tab)",
+  "credits.by": "by",
+  "credits.authorAria": "YonaZakkart's website (opens in a new tab)",
+  "credits.artTitle": "Artwork",
+  "credits.artOrigin":
+    "Cat artwork was collected from the internet. Some original sources are unknown (X, Pinterest, TikTok, and similar places).",
+  "credits.artStyle":
+    "Pixel style: made with an automatic converter, not drawn by hand. Treat the style as Beta.",
+  "credits.licensesTitle": "Licenses",
+  "credits.codeLicense": "The source code is released under the MIT License.",
+  "credits.artLicense":
+    "Cat and card-back artwork is not covered by the MIT License. Rights belong to their original creators, and the artwork is included for demonstration only.",
+  "credits.takedownBefore": "If you hold rights to a piece and want it removed, open an issue on",
+  "credits.takedownAfter": "and it will be taken down.",
+  "credits.takedownAria": "Whisker Match issues on GitHub (opens in a new tab)",
 
   "card.faceDown": "Face-down card {position} of {total}",
   "card.matched": "{name}, matched",

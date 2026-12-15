@@ -20,6 +20,7 @@ export const es: Record<MessageKey, string> = {
   "menu.collection": "Colección",
   "menu.stats": "Estadísticas",
   "menu.achievements": "Logros",
+  "menu.credits": "Créditos",
   "menu.options": "Opciones",
   "menu.replaceWarning": "Empezar un tablero nuevo reemplaza tu partida guardada.",
   "menu.recordsTitle": "Récords de {difficulty}",
@@ -241,6 +242,28 @@ export const es: Record<MessageKey, string> = {
   "achievements.generous.desc": "Canjea huellas por un gato.",
   "achievements.pawprint-pile.name": "Montón de huellas",
   "achievements.pawprint-pile.desc": "Ten 10 Huellas perdidas.",
+
+  "credits.title": "Créditos",
+  "credits.intro":
+    "Un pequeño juego de memoria local sobre gatos coleccionables — y las personas y las imágenes que hay detrás.",
+  "credits.codeTitle": "Código",
+  "credits.source": "Código fuente en GitHub",
+  "credits.sourceAria": "Código fuente de Whisker Match en GitHub (se abre en una pestaña nueva)",
+  "credits.by": "por",
+  "credits.authorAria": "Sitio web de YonaZakkart (se abre en una pestaña nueva)",
+  "credits.artTitle": "Arte",
+  "credits.artOrigin":
+    "El arte de los gatos se recopiló de internet. Algunos orígenes son inciertos (X, Pinterest, TikTok y sitios similares).",
+  "credits.artStyle":
+    "Estilo píxel: hecho con un convertidor automático, no a mano. El estilo está en estado Beta.",
+  "credits.licensesTitle": "Licencias",
+  "credits.codeLicense": "El código fuente se publica bajo la Licencia MIT.",
+  "credits.artLicense":
+    "El arte de gatos y dorsos no está cubierto por la Licencia MIT. Los derechos pertenecen a sus creadores originales y el arte se incluye solo para demostración.",
+  "credits.takedownBefore":
+    "Si tienes derechos sobre una pieza y quieres que se retire, abre un issue en",
+  "credits.takedownAfter": "y se eliminará.",
+  "credits.takedownAria": "Issues de Whisker Match en GitHub (se abre en una pestaña nueva)",
 
   "card.faceDown": "Carta boca abajo {position} de {total}",
   "card.matched": "{name}, emparejado",
