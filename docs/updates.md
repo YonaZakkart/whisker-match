@@ -2,6 +2,17 @@
 
 Every Whisker Match release, newest first. The public README only shows the latest one.
 
+## v1.0.0 — Stability release
+
+- **Mobile boards**: 6/8/10-pair boards keep 4 cards per row on phones, so the 20-card board
+  fits in 5 rows instead of 7.
+- **Credits screen**: source code on GitHub, author link, artwork origin (internet, some
+  sources unknown), the automated-converter pixel style (Beta), and license notes.
+- **Accessibility & performance audit**: HUD grouping semantics, deferred listing artwork,
+  and a documented browser/device matrix (see `details.md`).
+- **Schema `v10` unchanged**: `v1`–`v9` saves still migrate automatically to `v10`.
+- **No new dependencies**.
+
 ## v0.8.0 — Multiplayer
 
 - **Multiplayer**: play against the bot or a friend on the same screen. A match keeps the

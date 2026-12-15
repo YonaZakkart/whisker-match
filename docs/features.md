@@ -50,11 +50,21 @@ Everything Whisker Match does today. The public README keeps only the highlights
 - Time-of-day backgrounds follow the local clock; manual choices are a temporary preview.
 - **Cards** screen to hide or show cats from new boards (at least 10 stay visible).
 - English and Spanish interface with browser detection and a saved preference.
+- On phones, 6/8/10-pair boards keep 4 cards per row (the 20-card board fits in 5 rows).
+
+## Credits and licenses
+
+- **Credits screen** from the menu: source code on GitHub and a link to the author's site.
+- Cat artwork was collected from the internet; some original sources are unknown
+  (X, Pinterest, TikTok, and similar places).
+- The pixel style was made with an automated converter, not by hand, and is Beta.
+- Source code is MIT-licensed; the artwork is not covered by the MIT License and belongs to
+  its original creators. Rights holders can request removal via a GitHub issue.
 
 ## Persistence and accessibility
 
-- Safe `localStorage` persistence with schema versioning, validation, and `v1`–`v9`
-  migration.
+- Safe `localStorage` persistence with schema versioning and validation; `v1`–`v9` saves
+  migrate to schema `v10`.
 - No account, backend, or network required.
 - Responsive layout for desktop, tablet, and mobile.
 - Visible focus, keyboard operation, 44 px touch targets, `aria-live` status, and

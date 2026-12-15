@@ -17,20 +17,19 @@
   <a href="docs/README_ES.md">Spanish ver.</a>
 </p>
 
-**Status:** Playable local MVP with collection & rewards, English/Spanish interface, a
+**Status:** Playable local game with collection & rewards, English/Spanish interface, a
 v0.3.1 interface audit, v0.4.0 statistics, v0.5.0 achievements, v0.6.0 board sizes and cards,
-v0.7.0 game modes, and v0.8.0 multiplayer. Features, artwork, and save formats may change
-between updates.
+v0.7.0 game modes, v0.8.0 multiplayer, and the v1.0.0 stability release. Features, artwork,
+and save formats may change between updates.
 
-## What's new in v0.8.0
+## What's new in v1.0.0
 
-- **Multiplayer**: play against the bot or a friend on the same screen. A match keeps the
-  turn; a mismatch passes it.
-- **Bot**: random on Casual and memory-based on Challenge.
-- **Friend challenge**: a 4-second move limit passes the turn.
-- **Scores and results**: the HUD shows the turn and score, and the result reports a win,
-  loss, or tie.
-- **Schema `v10`**: saves migrate automatically from `v1`–`v9`.
+- **Mobile boards**: 6/8/10-pair boards keep 4 cards per row on phones, so the 20-card board
+  fits in 5 rows instead of 7.
+- **Credits screen**: source code, author, artwork origin, and license notes, from the menu.
+- **Accessibility & performance audit**: HUD grouping semantics, deferred listing artwork,
+  and a documented browser/device matrix.
+- **Schema `v10` unchanged**: saves from `v1`–`v9` still migrate automatically.
 - **No new dependencies**.
 
 [See all updates](docs/updates.md)
@@ -46,8 +45,9 @@ between updates.
 - Multiplayer: play against the bot or a friend on the same screen.
 - Statistics, win rate, and seventeen achievements with pawprint rewards.
 - English and Spanish interface, saved locally.
+- Credits screen with source code, author, and artwork/license notes.
 - Card backs, background packs, and a pixel-art theme.
-- Safe `localStorage` persistence with v1–v9 migration.
+- Safe `localStorage` persistence; `v1`–`v9` saves migrate to schema `v10`.
 - Responsive and accessible, with full keyboard and screen-reader support.
 
 [See all features](docs/features.md)
@@ -124,12 +124,16 @@ need no UI changes.
 
 ## License
 
-The source code is released under the [MIT License](LICENSE).
+The source code is released under the [MIT License](LICENSE). Developed by
+[YonaZakkart](https://yona-zakkart.vercel.app/); source available on
+[GitHub](https://github.com/YonaZakkart/whisker-match).
 
-The cat artwork in `public/cards/cats/` is pixel-art adaptations of internet memes. It is
-not covered by the MIT License, and the rights belong to their original creators. It is
-included here for demonstration purposes only. If you are a rights holder and want a piece
-removed, open an issue and it will be taken down.
+The cat artwork in `public/cards/cats/` was collected from the internet. Some original
+sources are unknown (X, Pinterest, TikTok, and similar places). The pixel style was produced
+with an automated converter, not drawn by hand, and is considered Beta. The artwork is not
+covered by the MIT License, and the rights belong to their original creators. It is included
+here for demonstration purposes only. If you are a rights holder and want a piece removed,
+open an issue and it will be taken down.
 
 The same terms apply to the card back artwork in `public/cards/backs/`: it is not covered by
 the MIT License, the rights belong to its original creators, and it is included for

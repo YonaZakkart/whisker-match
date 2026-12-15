@@ -54,10 +54,22 @@ Todo lo que hace Whisker Match hoy. El README público solo mantiene lo más des
 - Pantalla de **Cartas** para ocultar o mostrar gatos en tableros nuevos (quedan al menos 10
   visibles).
 - Interfaz en inglés y español con detección del navegador y preferencia guardada.
+- En el teléfono, los tableros de 6/8/10 parejas mantienen 4 cartas por fila (el tablero de
+  20 cartas cabe en 5 filas).
+
+## Créditos y licencias
+
+- **Vista de créditos** desde el menú: código fuente en GitHub y enlace al sitio del autor.
+- El arte de los gatos se recopiló de internet; algunos orígenes son inciertos (X,
+  Pinterest, TikTok y sitios similares).
+- El estilo píxel se hizo con un convertidor automático, no a mano, y está en Beta.
+- El código fuente va bajo Licencia MIT; el arte no está cubierto por la MIT y pertenece a
+  sus creadores originales. Los titulares pueden pedir su retirada con un issue en GitHub.
 
 ## Persistencia y accesibilidad
 
-- Persistencia segura en `localStorage` con versionado, validación y migración `v1`–`v9`.
+- Persistencia segura en `localStorage` con versionado y validación; los guardados `v1`–`v9`
+  migran al esquema `v10`.
 - Sin cuenta, backend ni red.
 - Layout responsive para escritorio, tablet y móvil.
 - Foco visible, teclado, áreas táctiles de 44 px, estado `aria-live` y soporte de

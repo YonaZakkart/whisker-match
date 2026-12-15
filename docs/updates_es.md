@@ -3,6 +3,20 @@
 Todas las versiones de Whisker Match, de la más reciente a la más antigua. El README público
 solo muestra la última.
 
+## v1.0.0 — Versión de estabilidad
+
+- **Tableros en móvil**: los tableros de 6/8/10 parejas mantienen 4 cartas por fila en el
+  teléfono, así que el tablero de 20 cartas pasa de 7 filas a 5.
+- **Vista de créditos**: código fuente en GitHub, enlace al autor, origen del arte
+  (internet, algunos orígenes inciertos), el estilo píxel por convertidor automático (Beta)
+  y notas de licencias.
+- **Auditoría de accesibilidad y rendimiento**: semántica de agrupación del HUD, arte de
+  listados con carga diferida y matriz de navegadores/dispositivos documentada (ver
+  `details_es.md`).
+- **Esquema `v10` sin cambios**: los guardados `v1`–`v9` siguen migrando automáticamente a
+  `v10`.
+- **Sin dependencias nuevas**.
+
 ## v0.8.0 — Multijugador
 
 - **Multijugador**: juega contra el bot o contra un amigo en la misma pantalla. Si aciertas

@@ -31,6 +31,20 @@ Los guardados v1–v9 migran en el sitio al esquema `v10`. Los datos malformados
 se descartan y se reemplazan por valores seguros. La vista previa de hora del día no se
 guarda.
 
+## Pruebas en navegadores y dispositivos
+
+La auditoría de la v1.0.0 registra lo que realmente se ha probado; no afirma una suite
+automatizada en navegador real (no hay runner E2E en el stack aprobado).
+
+| Área | Cobertura |
+| ---- | --------- |
+| Escritorio | Chrome, Edge, Firefox y Safari evergreen son los navegadores objetivo; el build de producción se juega en PC. |
+| Móvil | Los navegadores móviles evergreen son el objetivo; el juego se juega en dispositivos móviles con viewports de 320–480 px. |
+| Viewports | 320, 360, 480, 768 y anchos de escritorio; los tableros mantienen 4 cartas por fila en el teléfono, con cartas ≥44 px. |
+| Automatizado | Vitest + jsdom cubren reglas, persistencia/migraciones, store e i18n. El E2E en navegador real no forma parte de la v1.0.0. |
+| Accesibilidad | Teclado, foco visible, estado `aria-live` y `prefers-reduced-motion` forman parte de la revisión manual. |
+| Rendimiento | El payload JS/CSS de producción ronda 32 kB / 6 kB gzip; el arte de los listados carga de forma diferida y la app nunca carga la imagen social grande. |
+
 ## Despliegue
 
 Vercel es el primer host recomendado para esta app Vite:
