@@ -1652,6 +1652,9 @@ button {
   grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
   gap: 0.6rem;
   margin: 1rem 0 0.9rem;
+  padding: 0;
+  border: 0;
+  min-width: 0;
 }
 
 .hud__item {
