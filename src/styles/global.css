@@ -259,6 +259,25 @@ button {
   gap: 0.8rem;
 }
 
+/* Menu grid: statistics / achievements / credits / options in a 2x2 layout. */
+.menu__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.8rem;
+  width: 100%;
+}
+
+.menu__grid .pixel-button {
+  width: 100%;
+  padding: 0.75rem 1rem;
+}
+
+@media (max-width: 480px) {
+  .menu__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .menu__warning {
   margin: -0.3rem 0 0;
   color: var(--accent-glow);

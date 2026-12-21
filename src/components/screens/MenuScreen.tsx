@@ -42,37 +42,39 @@ export const MenuScreen: Component = () => {
           {gameStore.t("menu.collection")}
         </button>
 
-        <button
-          class="pixel-button pixel-button--ghost pixel-button--wide"
-          type="button"
-          onClick={() => gameStore.goToStats()}
-        >
-          {gameStore.t("menu.stats")}
-        </button>
+        <div class="menu__grid">
+          <button
+            class="pixel-button pixel-button--ghost"
+            type="button"
+            onClick={() => gameStore.goToStats()}
+          >
+            {gameStore.t("menu.stats")}
+          </button>
 
-        <button
-          class="pixel-button pixel-button--ghost pixel-button--wide"
-          type="button"
-          onClick={() => gameStore.goToAchievements()}
-        >
-          {gameStore.t("menu.achievements")}
-        </button>
+          <button
+            class="pixel-button pixel-button--ghost"
+            type="button"
+            onClick={() => gameStore.goToAchievements()}
+          >
+            {gameStore.t("menu.achievements")}
+          </button>
 
-        <button
-          class="pixel-button pixel-button--ghost pixel-button--wide"
-          type="button"
-          onClick={() => gameStore.goToCredits()}
-        >
-          {gameStore.t("menu.credits")}
-        </button>
+          <button
+            class="pixel-button pixel-button--ghost"
+            type="button"
+            onClick={() => gameStore.goToCredits()}
+          >
+            {gameStore.t("menu.credits")}
+          </button>
 
-        <button
-          class="pixel-button pixel-button--ghost pixel-button--wide"
-          type="button"
-          onClick={() => gameStore.goToOptions()}
-        >
-          {gameStore.t("menu.options")}
-        </button>
+          <button
+            class="pixel-button pixel-button--ghost"
+            type="button"
+            onClick={() => gameStore.goToOptions()}
+          >
+            {gameStore.t("menu.options")}
+          </button>
+        </div>
 
         <Show when={gameStore.hasSavedGame()}>
           <p class="menu__warning">{gameStore.t("menu.replaceWarning")}</p>
